@@ -164,17 +164,31 @@ function MemoryPlay({ index }: { index: number }) {
   const studyVisible = d.stage === 'study' && t && !t.done
   if (studyVisible) {
     return (
-      <div className="relative h-full overflow-hidden rounded-[1.4rem] bg-white">
-        <motion.img
-          src={board.src}
-          alt="Memory board"
-          className="absolute inset-0 size-full object-contain"
-          initial={{ opacity: 0, scale: 1.01 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.35, ease }}
-        />
-        <div className="absolute right-6 top-6 rounded-full bg-night/90 px-8 py-3 font-display text-[3.4rem] font-semibold tabular-nums text-cream">
-          {Math.ceil(t.remainingMs / 1000)}
+      <div className="flex h-full gap-6">
+        <div className="relative min-w-0 flex-1 overflow-hidden rounded-[1.4rem] bg-white">
+          <motion.img
+            src={board.src}
+            alt="Memory board"
+            className="absolute inset-0 size-full object-contain"
+            initial={{ opacity: 0, scale: 1.01 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.35, ease }}
+          />
+        </div>
+        {/* the countdown sits beside the board in a card that never changes size */}
+        <div className="flex w-[11rem] shrink-0 flex-col items-center justify-center gap-4">
+          <div className="stock-lg flex h-[9rem] w-[11rem] flex-col items-center justify-center rounded-[1.6rem]">
+            <span className="w-full text-center font-display text-[4.6rem] font-semibold leading-none tabular-nums text-cream">
+              {Math.ceil(t.remainingMs / 1000)}
+            </span>
+            <span className="mt-1 text-[1.2rem] text-dust">seconds</span>
+          </div>
+          <div className="flex h-[14rem] w-3 flex-col justify-end overflow-hidden rounded-full bg-raised shadow-[inset_0_1px_2px_oklch(20%_0.014_255/0.12)]">
+            <div
+              className="w-full rounded-full bg-pear-deep"
+              style={{ height: `${(t.duration ? t.remainingMs / t.duration : 0) * 100}%`, transition: "height 120ms linear" }}
+            />
+          </div>
         </div>
       </div>
     )
