@@ -155,7 +155,7 @@ export function HeatsController({ index }: { index: number }) {
           {waves[wave]?.map((p, i) => (
             <li
               key={i}
-              className="grid grid-cols-[28px_1fr_auto_1fr] items-center gap-3 rounded-[10px] border border-line bg-ink px-3.5 py-2 text-sm"
+              className="grid grid-cols-[28px_1fr_auto_1fr] items-center gap-3 rounded-[10px] bg-ink shadow-[inset_0_1px_3px_oklch(20%_0.014_255/0.09)] px-3.5 py-2 text-sm"
             >
               <span className="font-mono text-[11px] text-dust">{wave * d.cups + i + 1}</span>
               <span className="flex items-center gap-2">
@@ -190,7 +190,7 @@ export function HeatsController({ index }: { index: number }) {
         title={`Matchup ${d.active + 1} score`}
         hint={`Enter duels won by one team across all waves. The rest of the ${duels} go to the other team.`}
       >
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-[12px] border border-line bg-ink p-4">
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-[12px] bg-ink shadow-[inset_0_1px_3px_oklch(20%_0.014_255/0.09)] p-4">
           <div>
             <TeamName t={heat.a} className="font-display text-lg font-semibold" />
             <div className="text-xs text-dust">duels won</div>
@@ -420,7 +420,7 @@ export function TTTController({ index }: { index: number }) {
             return (
               <div
                 key={i}
-                className="flex h-10 flex-1 items-center justify-center rounded-[10px] border border-line bg-ink text-sm"
+                className="flex h-10 flex-1 items-center justify-center rounded-[10px] bg-ink shadow-[inset_0_1px_3px_oklch(20%_0.014_255/0.09)] text-sm"
               >
                 {b ? <TeamName t={b === 'a' ? s.a : s.b} /> : <span className="text-dust">Board {i + 1}</span>}
               </div>
@@ -508,7 +508,7 @@ export function LineupController({ index }: { index: number }) {
               disabled={round != null && !round.winner}
               onClick={() => startRound(c)}
               className={cn(
-                'press flex items-center justify-between rounded-[10px] border border-line bg-ink px-3.5 py-2.5 text-left text-sm hover:border-line-strong disabled:opacity-40',
+                'press flex items-center justify-between rounded-[10px] bg-ink shadow-[inset_0_1px_3px_oklch(20%_0.014_255/0.09)] px-3.5 py-2.5 text-left text-sm hover:border-line-strong disabled:opacity-40',
                 used.has(c) && 'text-dust',
               )}
             >
@@ -681,7 +681,7 @@ export function RelayController({ index }: { index: number }) {
         <Section title="All teams have played" hint="Tap a team in the order above to fix its count.">
           <div className="grid gap-2">
             {d.order.map((t) => (
-              <div key={t} className="flex items-center justify-between rounded-[10px] border border-line bg-ink px-4 py-2.5 text-sm">
+              <div key={t} className="flex items-center justify-between rounded-[10px] bg-ink shadow-[inset_0_1px_3px_oklch(20%_0.014_255/0.09)] px-4 py-2.5 text-sm">
                 <TeamName t={t} />
                 <span className="font-display text-lg font-semibold tabular-nums">{d.scores[t]} cups</span>
               </div>
@@ -757,7 +757,7 @@ export function MatchController({ index }: { index: number }) {
       </Section>
 
       <Section title="Turns" hint={`${found} of ${d.pairs} pairs found · ${left} left`}>
-        <div className="mb-4 flex items-center justify-between rounded-[12px] border border-line bg-ink px-4 py-3">
+        <div className="mb-4 flex items-center justify-between rounded-[12px] bg-ink shadow-[inset_0_1px_3px_oklch(20%_0.014_255/0.09)] px-4 py-3">
           <span className="text-sm text-sand">Flipping now</span>
           <TeamName t={current} className="font-display text-xl font-semibold" />
           <span className="text-xs text-dust">Turn {d.turn + 1}</span>
@@ -780,7 +780,7 @@ export function MatchController({ index }: { index: number }) {
         </div>
         <div className="mt-4 grid grid-cols-3 gap-2">
           {TEAM_IDS.map((t) => (
-            <div key={t} className="rounded-[10px] border border-line bg-ink px-3 py-2.5">
+            <div key={t} className="rounded-[10px] bg-ink shadow-[inset_0_1px_3px_oklch(20%_0.014_255/0.09)] px-3 py-2.5">
               <TeamName t={t} className="text-[13px]" />
               <div className="mt-1 font-display text-2xl font-semibold tabular-nums">{d.scores[t]}</div>
             </div>
@@ -896,7 +896,7 @@ export function ChopsticksController({ index }: { index: number }) {
         </div>
         <div className="grid gap-2.5">
           {TEAM_IDS.map((t) => (
-            <div key={t} className="flex items-center justify-between gap-4 rounded-[12px] border border-line bg-ink px-4 py-3">
+            <div key={t} className="flex items-center justify-between gap-4 rounded-[12px] bg-ink shadow-[inset_0_1px_3px_oklch(20%_0.014_255/0.09)] px-4 py-3">
               <div>
                 <div className="font-display text-lg font-semibold">{name(upNext(t, round))}</div>
                 <TeamName t={t} className="text-xs text-dust" />
@@ -934,7 +934,7 @@ export function ChopsticksController({ index }: { index: number }) {
         </div>
         <div className="mt-4 grid grid-cols-3 gap-2">
           {TEAM_IDS.map((t) => (
-            <div key={t} className="rounded-[10px] border border-line bg-ink px-3 py-2.5">
+            <div key={t} className="rounded-[10px] bg-ink shadow-[inset_0_1px_3px_oklch(20%_0.014_255/0.09)] px-3 py-2.5">
               <TeamName t={t} className="text-[13px]" />
               <div className="mt-1 font-display text-2xl font-semibold tabular-nums">{totals[t]}</div>
             </div>
@@ -1044,7 +1044,7 @@ export function CharadesController({ index }: { index: number }) {
       >
         {live ? (
           <>
-            <div className="mb-4 rounded-[12px] border border-line bg-ink px-4 py-4">
+            <div className="mb-4 rounded-[12px] bg-ink shadow-[inset_0_1px_3px_oklch(20%_0.014_255/0.09)] px-4 py-4">
               <div className="text-xs text-dust">On screen</div>
               <div className="mt-1 font-display text-2xl font-semibold tracking-[-0.02em]">{prompt}</div>
               <div className="mt-2 text-xs tabular-nums text-sand">

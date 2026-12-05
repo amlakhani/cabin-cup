@@ -16,10 +16,10 @@ export function DialogContent({
 }: React.ComponentProps<typeof D.Content> & { title: string; description?: string }) {
   return (
     <D.Portal>
-      <D.Overlay className="fixed inset-0 z-50 bg-black/60 data-[state=open]:animate-[fade-in_200ms_var(--ease-out)]" />
+      <D.Overlay className="fixed inset-0 z-50 bg-shade backdrop-blur-[2px] data-[state=open]:animate-[fade-in_200ms_var(--ease-out)]" />
       <D.Content
         className={cn(
-          'fixed left-1/2 top-1/2 z-50 w-[min(520px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 rounded-[16px] border border-line bg-panel p-6 shadow-[0_24px_60px_-12px_rgb(0_0_0/0.6)] data-[state=open]:animate-[pop-in_220ms_var(--ease-out)]',
+          'fixed left-1/2 top-1/2 z-50 w-[min(520px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 rounded-[22px] sheet p-6 shadow-lift data-[state=open]:animate-[pop-in_220ms_var(--ease-out)]',
           className,
         )}
         {...props}

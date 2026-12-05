@@ -157,7 +157,7 @@ export function ChaatController({ index }: { index: number }) {
   }, [d.room, d.epoch]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    QRCode.toString(url, { type: 'svg', margin: 1, color: { dark: '#1c120b', light: '#f6efe3' } })
+    QRCode.toString(url, { type: 'svg', margin: 1, color: { dark: '#20242c', light: '#fbfaf5' } })
       .then(setQr)
       .catch(() => setQr(''))
   }, [url])
@@ -182,9 +182,9 @@ export function ChaatController({ index }: { index: number }) {
         hint="Scan with the camera. Every tap on the phone updates the score here and on the TV."
       >
         <div className="grid items-center gap-5 md:grid-cols-[180px_1fr]">
-          <div className="overflow-hidden rounded-[14px] bg-cream p-2 [&_svg]:block [&_svg]:size-full" dangerouslySetInnerHTML={{ __html: qr }} />
+          <div className="overflow-hidden rounded-[14px] sheet p-2 [&_svg]:block [&_svg]:size-full" dangerouslySetInnerHTML={{ __html: qr }} />
           <div className="grid gap-3">
-            <div className="flex items-start gap-2 rounded-[10px] border border-line bg-ink px-3 py-2 text-[12px] text-sand">
+            <div className="flex items-start gap-2 rounded-[10px] bg-ink shadow-[inset_0_1px_3px_oklch(20%_0.014_255/0.09)] px-3 py-2 text-[12px] text-sand">
               <Smartphone className="mt-0.5 size-4 shrink-0 text-dust" />
               <span className="min-w-0 break-all">{url}</span>
             </div>
@@ -260,15 +260,15 @@ export function ChaatController({ index }: { index: number }) {
               link.direct > 0 ? 'bg-ok/15 text-ok' : connected ? 'bg-warn/15 text-warn' : 'bg-raised text-dust',
             )}
           >
-            <Radio className="size-3.5" /> {link.direct > 0 ? 'Phone linked · instant' : connected ? 'Ready · no phone yet' : 'Offline'}
+            <Radio className="size-3.5" /> {link.direct > 0 ? 'Phone linked, instant' : connected ? 'Ready, no phone yet' : 'Offline'}
           </span>
         }
       >
         {live ? (
-          <div className="rounded-[12px] border border-line bg-ink px-4 py-4">
+          <div className="rounded-[12px] bg-ink shadow-[inset_0_1px_3px_oklch(20%_0.014_255/0.09)] px-4 py-4">
             <div className="flex items-center justify-between gap-3">
               <TeamName t={live.team} className="font-display text-lg font-semibold" />
-              <span className={cn('font-display text-3xl font-bold tabular-nums', !live.ended && leftSecs <= 5 && 'text-bad')}>
+              <span className={cn('font-display text-3xl font-semibold tabular-nums', !live.ended && leftSecs <= 5 && 'text-bad')}>
                 {live.ended ? 'Time’s up' : live.paused ? 'Paused' : `${Math.floor(leftSecs / 60)}:${String(leftSecs % 60).padStart(2, '0')}`}
               </span>
             </div>
@@ -300,7 +300,7 @@ export function ChaatController({ index }: { index: number }) {
                   {d.turns[t]}/{need(t)} turns
                 </span>
               </div>
-              <div className="mt-1 font-display text-3xl font-bold tabular-nums">{d.scores[t]}</div>
+              <div className="mt-1 font-display text-3xl font-semibold tabular-nums">{d.scores[t]}</div>
             </div>
           ))}
         </div>
@@ -340,13 +340,13 @@ export function ChaatController({ index }: { index: number }) {
                 </Button>
               ))}
             </div>
-            <div className="flex flex-wrap items-center gap-3 rounded-[12px] border border-line bg-ink px-4 py-3">
+            <div className="flex flex-wrap items-center gap-3 rounded-[12px] bg-ink shadow-[inset_0_1px_3px_oklch(20%_0.014_255/0.09)] px-4 py-3">
               <TeamName t={d.up} className="font-display text-lg font-semibold" />
               <div className="ml-auto flex items-center gap-2">
                 <Button size="icon" variant="secondary" aria-label="Minus one" onClick={() => setPts((p) => p - 1)}>
                   <Minus />
                 </Button>
-                <span className={cn('w-14 text-center font-display text-3xl font-bold tabular-nums', pts < 0 && 'text-bad')}>
+                <span className={cn('w-14 text-center font-display text-3xl font-semibold tabular-nums', pts < 0 && 'text-bad')}>
                   {pts > 0 ? `+${pts}` : pts}
                 </span>
                 <Button size="icon" variant="secondary" aria-label="Plus one" onClick={() => setPts((p) => p + 1)}>

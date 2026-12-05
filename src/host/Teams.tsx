@@ -49,7 +49,7 @@ export function TeamsPage({ onNext }: { onNext: () => void }) {
   return (
     <div className="grid gap-5">
       <div>
-        <h1 className="font-display text-[34px] font-bold tracking-[-0.03em]">Roster &amp; teams</h1>
+        <h1 className="font-display text-[34px] font-semibold tracking-[-0.03em]">Roster &amp; teams</h1>
         <p className="mt-1 text-sm text-sand">
           Add everyone, shuffle into {TEAM_WORD} teams, then fine-tune. Tap two players on different teams to swap them.
         </p>
@@ -105,7 +105,7 @@ export function TeamsPage({ onNext }: { onNext: () => void }) {
               {unplaced.map((p) => (
                 <span
                   key={p.id}
-                  className="inline-flex h-8 items-center gap-1 rounded-full border border-line bg-ink pl-3 pr-1 text-[13px]"
+                  className="inline-flex h-8 items-center gap-1 rounded-full bg-ink shadow-[inset_0_1px_3px_oklch(20%_0.014_255/0.09)] pl-3 pr-1 text-[13px]"
                 >
                   {p.name}
                   <button
@@ -199,7 +199,7 @@ function TeamColumn({
   const canMove = selected && !team.members.includes(selected)
   const taken = new Set(TEAM_IDS.filter((x) => x !== t).map((x) => teams[x].color))
   return (
-    <div className="rounded-[var(--radius-card)] border border-line bg-panel p-4">
+    <div className="rounded-[var(--radius-card)] sheet-sm p-4">
       <div className="flex items-center gap-2">
         <span className="size-3 shrink-0 rounded-full" style={{ background: hex }} />
         <Input

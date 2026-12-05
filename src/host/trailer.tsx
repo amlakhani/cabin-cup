@@ -202,7 +202,7 @@ export function TuneController({ index }: { index: number }) {
       >
         <div className="grid gap-4 md:grid-cols-[1fr_300px]">
           {song ? (
-            <div className="rounded-[12px] border border-line bg-ink p-4">
+            <div className="rounded-[12px] bg-ink shadow-[inset_0_1px_3px_oklch(20%_0.014_255/0.09)] p-4">
               <div className="flex items-center justify-between text-xs text-dust">
                 <span>
                   Song {d.pos + 1} of {list.length}
@@ -276,7 +276,7 @@ export function TuneController({ index }: { index: number }) {
       <Section title="Who got it?" hint={mult > 1 ? 'Points are doubled this round.' : 'Song title is 1 point; artist or film is 1 bonus point.'}>
         <div className="grid gap-2">
           {TEAM_IDS.map((t) => (
-            <div key={t} className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-line bg-ink px-4 py-3">
+            <div key={t} className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] bg-ink shadow-[inset_0_1px_3px_oklch(20%_0.014_255/0.09)] px-4 py-3">
               <div className="flex items-center gap-3">
                 <TeamName t={t} className="font-display text-lg font-semibold" />
                 <span className="font-display text-xl font-semibold tabular-nums text-sand">{d.scores[t]}</span>
@@ -464,7 +464,7 @@ function SongManager({
       title="Your songs"
       hint="Add as many songs as you like. Round 1 plays 10 and rounds 2 and 3 play 8, picked at random; the rest are spares for Swap song. They’re saved on this laptop and stay through every reset, even Start completely fresh."
     >
-      <div className="grid gap-3 rounded-[12px] border border-line bg-ink p-4 md:grid-cols-2">
+      <div className="grid gap-3 rounded-[12px] bg-ink shadow-[inset_0_1px_3px_oklch(20%_0.014_255/0.09)] p-4 md:grid-cols-2">
         <label className="grid gap-1 text-[13px] text-sand">
           Song title
           <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Kal Ho Naa Ho" onKeyDown={(e) => e.key === 'Enter' && add()} />
@@ -614,7 +614,7 @@ function SongRow({
         onChange={(e) =>
           set((x) => changeSongs(x, () => void (x.songs[i].round = Number(e.target.value))))
         }
-        className="h-7 rounded-[8px] border border-line bg-panel px-1.5 text-[12px] text-sand"
+        className="h-7 rounded-[8px] sheet-sm px-1.5 text-[12px] text-sand"
         aria-label="Round"
       >
         <option value={0}>Round 1</option>
@@ -723,7 +723,7 @@ export function PictionaryController({ index }: { index: number }) {
       </Section>
 
       <Section title="Secret word" hint="Only on your screen. Show it to the drawer who runs up.">
-        <div className="rounded-[14px] border border-line bg-ink px-6 py-8 text-center">
+        <div className="rounded-[14px] bg-ink shadow-[inset_0_1px_3px_oklch(20%_0.014_255/0.09)] px-6 py-8 text-center">
           <div className="text-xs text-dust">
             {drawers[0] ? (
               <>
@@ -734,7 +734,7 @@ export function PictionaryController({ index }: { index: number }) {
               `${short(up)} · ${gotNow} this turn`
             )}
           </div>
-          <div className="mt-2 font-display text-5xl font-bold tracking-[-0.03em]">{word}</div>
+          <div className="mt-2 font-display text-5xl font-semibold tracking-[-0.03em]">{word}</div>
         </div>
         <div className="mt-4 grid grid-cols-[1.4fr_1fr] gap-2">
           <Button size="lg" variant="primary" onClick={() => got(up)} className="h-14 text-base">
@@ -863,7 +863,7 @@ export function B2BController({ index }: { index: number }) {
         }
       >
         <div className="grid items-center gap-4 md:grid-cols-[220px_1fr]">
-          <div className="rounded-[12px] border border-line bg-ink p-3">
+          <div className="rounded-[12px] bg-ink shadow-[inset_0_1px_3px_oklch(20%_0.014_255/0.09)] p-3">
             <Picture id={pic} className="w-full" />
             <div className="mt-1 text-center text-xs text-dust">
               {PICTURE_NAMES[pic % PICTURE_COUNT]} · {['Easy', 'Medium', 'Hard'][PICTURE_LEVELS[pic % PICTURE_COUNT] - 1]}
@@ -954,7 +954,7 @@ export function B2BController({ index }: { index: number }) {
       </Section>
 
       <Section title={`Score ${short(team)}’s drawing`} hint="Score it 1 to 5. Ask the other team, or make the call yourself.">
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-line bg-ink px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] bg-ink shadow-[inset_0_1px_3px_oklch(20%_0.014_255/0.09)] px-4 py-3">
           <TeamName t={team} className="font-display text-lg font-semibold" />
           <div className="flex gap-1">
             {[1, 2, 3, 4, 5].map((n) => (

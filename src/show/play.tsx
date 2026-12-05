@@ -18,7 +18,7 @@ import {
 import { computeSheet, heatDuels, heatWaves, seriesWins } from '@/lib/scoring'
 import { useTeam, useTeamColors, useTimerRemaining } from '@/lib/hooks'
 import { NumberTicker } from '@/components/fx/number-ticker'
-import { cn } from '@/lib/utils'
+import { cn, teamCard } from '@/lib/utils'
 import { TunePlay, PictionaryPlay, B2BPlay } from './trailerPlay'
 import { BigTimer, ScoreColumns, TeamLabel, TeamPill, ease } from './parts'
 import { FeudPlay } from './feudPlay'
@@ -30,7 +30,7 @@ function PlayHeader({ index, right }: { index: number; right?: React.ReactNode }
     <div className="flex items-end justify-between">
       <div>
         <div className="text-[1.3rem] text-dust">Game {def.number}</div>
-        <h2 className="font-display text-[3.6rem] font-bold leading-none tracking-[-0.03em]">{def.title}</h2>
+        <h2 className="font-display text-[3.6rem] font-semibold leading-none tracking-[-0.03em]">{def.title}</h2>
       </div>
       {right}
     </div>
@@ -75,7 +75,7 @@ function HeatsPlay({ index }: { index: number }) {
         index={index}
         right={
           <div className="text-right text-[1.4rem] text-sand">
-            Matchup {d.active + 1} of 3 · <TeamLabel t={judge} /> judging
+            Matchup {d.active + 1} of 3, <TeamLabel t={judge} /> judging
           </div>
         }
       />
@@ -86,7 +86,7 @@ function HeatsPlay({ index }: { index: number }) {
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
-            className="rounded-full border border-line-strong bg-raised px-8 py-3 font-display text-[2.2rem] font-bold"
+            className="stock-lg rounded-full px-8 py-3 font-display text-[2.2rem] font-semibold"
           >
             Wave {wave + 1} of {waves}
             <span className="ml-4 text-[1.5rem] font-normal text-sand">{d.cups} cups on the table</span>
@@ -95,7 +95,7 @@ function HeatsPlay({ index }: { index: number }) {
       </div>
       <div className="relative grid flex-1 grid-cols-[1fr_auto_1fr] items-center gap-10">
         <HeatSide t={h.a} won={h.aWins} duels={duels} />
-        <div className="font-display text-[3rem] font-bold text-dust">vs</div>
+        <div className="font-display text-[3rem] font-semibold text-dust">vs</div>
         <HeatSide t={h.b} won={h.aWins == null ? null : duels - h.aWins} duels={duels} />
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
           <AnimatePresence mode="popLayout">
@@ -107,8 +107,8 @@ function HeatsPlay({ index }: { index: number }) {
                 exit={{ opacity: 0, scale: 1.04 }}
                 transition={{ duration: 0.22, ease }}
                 className={cn(
-                  'rounded-[2rem] px-16 py-8 font-display font-black tracking-[-0.04em] shadow-[0_30px_80px_-20px_rgb(0_0_0/0.8)]',
-                  d.call.word === 'CUP!' ? 'bg-warn text-[13rem] text-night' : 'bg-raised text-[9rem] text-cream',
+                  'rounded-[2rem] px-16 py-8 font-display font-semibold tracking-[-0.04em] shadow-lift',
+                  d.call.word === 'CUP!' ? 'pear text-[13rem] text-cream' : 'sheet text-[9rem] text-cream',
                 )}
               >
                 {d.call.word}
@@ -121,7 +121,7 @@ function HeatsPlay({ index }: { index: number }) {
         {TEAM_IDS.map((t) => (
           <span key={t} className="flex items-center gap-3">
             <TeamLabel t={t} />
-            <span className="font-display text-[2rem] font-bold text-cream">{sheet.scores[t] ?? 0}</span>
+            <span className="font-display text-[2rem] font-semibold text-cream">{sheet.scores[t] ?? 0}</span>
           </span>
         ))}
         <span className="text-dust">duels won</span>
@@ -134,7 +134,7 @@ function HeatSide({ t, won, duels }: { t: TeamId; won: number | null; duels: num
   const team = useTeam(t)
   return (
     <div className="text-center">
-      <div className="font-display text-[4rem] font-bold leading-[1] tracking-[-0.03em]" style={{ color: team.hex }}>
+      <div className="font-display text-[4rem] font-semibold leading-[1] tracking-[-0.03em]" style={{ color: team.textHex }}>
         {team.name}
       </div>
       <div className="mt-6 flex flex-wrap justify-center gap-3">
@@ -144,7 +144,7 @@ function HeatSide({ t, won, duels }: { t: TeamId; won: number | null; duels: num
             className="h-14 w-10 rounded-b-[0.6rem] rounded-t-[0.2rem] border-2"
             animate={{
               background: won != null && i < won ? team.hex : 'rgba(0,0,0,0)',
-              borderColor: won != null && i < won ? team.hex : 'rgba(246,239,227,0.18)',
+              borderColor: won != null && i < won ? team.hex : 'oklch(20% 0.014 255 / 0.2)',
             }}
             transition={{ duration: 0.3, delay: i * 0.03 }}
           />
@@ -171,7 +171,7 @@ function MemoryPlay({ index }: { index: number }) {
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.35, ease }}
         />
-        <div className="absolute right-6 top-6 rounded-full bg-night/90 px-8 py-3 font-display text-[3.4rem] font-bold tabular-nums text-cream">
+        <div className="absolute right-6 top-6 rounded-full bg-night/90 px-8 py-3 font-display text-[3.4rem] font-semibold tabular-nums text-cream">
           {Math.ceil(t.remainingMs / 1000)}
         </div>
       </div>
@@ -196,7 +196,7 @@ function MemoryPlay({ index }: { index: number }) {
         </div>
         <div className="flex min-h-0 flex-col">
           <div className="flex items-baseline justify-between">
-            <h2 className="font-display text-[2.6rem] font-bold tracking-[-0.025em]">Answers</h2>
+            <h2 className="font-display text-[2.6rem] font-semibold tracking-[-0.025em]">Answers</h2>
             <span className="text-[1.4rem] text-sand">{board.items.length} items</span>
           </div>
           <ol
@@ -222,7 +222,7 @@ function MemoryPlay({ index }: { index: number }) {
   }
   return (
     <div className="flex h-full flex-col gap-10">
-      <PlayHeader index={index} right={<div className="text-[1.4rem] text-sand">{board.label} board · {board.count} items</div>} />
+      <PlayHeader index={index} right={<div className="text-[1.4rem] text-sand">{board.label} board, {board.count} items</div>} />
       <div className="flex flex-1 flex-col items-center justify-center gap-10 text-center">
         {d.stage === 'setup' && (
           <p className="max-w-[44rem] text-[2.4rem] leading-snug text-sand">
@@ -230,7 +230,7 @@ function MemoryPlay({ index }: { index: number }) {
           </p>
         )}
         {d.stage === 'study' && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="font-display text-[8rem] font-bold tracking-[-0.04em]">
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="font-display text-[8rem] font-semibold tracking-[-0.04em]">
             Board&rsquo;s gone.
           </motion.div>
         )}
@@ -263,7 +263,7 @@ function TTTPlay({ index }: { index: number }) {
               animate={{ opacity: i === d.active || w.winner ? 1 : 0.55, scale: i === d.active ? 1 : 0.98 }}
               className={cn(
                 'flex flex-col justify-between rounded-[1.4rem] border p-8',
-                i === d.active ? 'border-cream/40 bg-raised' : 'border-line bg-panel/70',
+                i === d.active ? 'border-transparent sheet shadow-[inset_0_0_0_4px_var(--color-pear),var(--shadow-lift)]' : 'border-transparent sheet-sm',
               )}
             >
               <div className="text-[1.3rem] text-dust">Match {i + 1}</div>
@@ -288,10 +288,10 @@ function SeriesRow({ t, wins, winner }: { t: TeamId; wins: number; winner: boole
   const team = useTeam(t)
   return (
     <div className="flex items-center justify-between">
-      <span className="font-display text-[2.6rem] font-bold tracking-[-0.02em]" style={{ color: winner ? team.hex : undefined }}>
+      <span className="font-display text-[2.6rem] font-semibold tracking-[-0.02em]" style={{ color: winner ? team.textHex : undefined }}>
         {team.name}
       </span>
-      <span className="font-display text-[3.4rem] font-bold tabular-nums">{wins}</span>
+      <span className="font-display text-[3.4rem] font-semibold tabular-nums">{wins}</span>
     </div>
   )
 }
@@ -301,7 +301,7 @@ function BoardPip({ t }: { t: TeamId | null }) {
   return (
     <motion.span
       className="h-3 flex-1 rounded-full"
-      animate={{ background: t ? colors[t] : 'rgba(246,239,227,0.12)' }}
+      animate={{ background: t ? colors[t] : 'oklch(20% 0.014 255 / 0.1)' }}
       transition={{ duration: 0.3 }}
     />
   )
@@ -318,8 +318,8 @@ function LineupPlay({ index }: { index: number }) {
       <PlayHeader
         index={index}
         right={
-          <div className="flex items-center gap-3 rounded-full border border-line bg-panel px-6 py-3 text-[1.4rem] text-sand">
-            <MicOff className="size-6 text-bad" /> No talking · gestures only
+          <div className="flex items-center gap-3 rounded-full sheet-sm px-6 py-3 text-[1.4rem] text-sand">
+            <MicOff className="size-6 text-bad" /> No talking, gestures only
           </div>
         }
       />
@@ -334,7 +334,7 @@ function LineupPlay({ index }: { index: number }) {
               transition={{ duration: 0.35, ease }}
             >
               <div className="text-[1.8rem] text-dust">Round {d.current + 1}</div>
-              <div className="mt-4 max-w-[70rem] font-display text-[6.5rem] font-bold leading-[1.02] tracking-[-0.035em]">
+              <div className="mt-4 max-w-[70rem] font-display text-[6.5rem] font-semibold leading-[1.02] tracking-[-0.035em]">
                 {round.category.replace(/\s*\(.*\)$/, '')}
               </div>
               {/\((.*)\)$/.test(round.category) && (
@@ -357,7 +357,7 @@ function LineupPlay({ index }: { index: number }) {
         {TEAM_IDS.map((t) => (
           <span key={t} className="flex items-center gap-3">
             <TeamLabel t={t} className="text-sand" />
-            <NumberTicker value={wins[t]} className="font-display text-[2.2rem] font-bold" />
+            <NumberTicker value={wins[t]} className="font-display text-[2.2rem] font-semibold" />
           </span>
         ))}
       </div>
@@ -377,14 +377,14 @@ function RelayPlay({ index }: { index: number }) {
         index={index}
         right={
           <div className="text-right text-[1.4rem] text-sand">
-            {d.cups} cups · finish at the {d.finish === 'edge' ? 'table edge' : 'taped line'}
+            {d.cups} cups, finish at the {d.finish === 'edge' ? 'table edge' : 'taped line'}
           </div>
         }
       />
       <div className="grid flex-1 grid-cols-[1fr_1.1fr] items-center gap-14">
         <div className="flex flex-col items-center gap-6 text-center">
           {allDone ? (
-            <div className="font-display text-[5rem] font-bold tracking-[-0.03em]">All teams done</div>
+            <div className="font-display text-[5rem] font-semibold tracking-[-0.03em]">All teams done</div>
           ) : (
             <>
               <div className="text-[1.6rem] text-dust">At the table</div>
@@ -412,14 +412,14 @@ function RelayRow({ t, order, cups, score, active }: { t: TeamId; order: number;
   return (
     <motion.div
       animate={{ opacity: active || score != null ? 1 : 0.55 }}
-      className={cn('rounded-[1.2rem] border px-8 py-5', active ? 'border-cream/40 bg-raised' : 'border-line bg-panel/70')}
+      className={cn('rounded-[1.2rem] border px-8 py-5', active ? 'border-transparent sheet shadow-[inset_0_0_0_4px_var(--color-pear),var(--shadow-lift)]' : 'border-transparent sheet-sm')}
     >
       <div className="flex items-baseline justify-between">
-        <span className="font-display text-[2.2rem] font-bold tracking-[-0.02em]" style={{ color: team.hex }}>
+        <span className="font-display text-[2.2rem] font-semibold tracking-[-0.02em]" style={{ color: team.textHex }}>
           <span className="mr-3 text-[1.3rem] font-normal text-dust">{order}</span>
           {team.name}
         </span>
-        <span className="font-display text-[3rem] font-bold tabular-nums">
+        <span className="font-display text-[3rem] font-semibold tabular-nums">
           {score == null ? <span className="text-cream/25">–</span> : <NumberTicker value={score} />}
         </span>
       </div>
@@ -429,7 +429,7 @@ function RelayRow({ t, order, cups, score, active }: { t: TeamId; order: number;
             key={i}
             className="h-3 flex-1 rounded-full"
             initial={false}
-            animate={{ background: score != null && i < score ? team.hex : 'rgba(246,239,227,0.1)' }}
+            animate={{ background: score != null && i < score ? team.hex : 'oklch(20% 0.014 255 / 0.1)' }}
             transition={{ duration: 0.25, delay: i * 0.015 }}
           />
         ))}
@@ -450,13 +450,13 @@ function MatchPlay({ index }: { index: number }) {
         index={index}
         right={
           <div className="text-right text-[1.6rem] text-sand">
-            <span className="font-display text-[2.4rem] font-bold text-cream">{left}</span> of {d.pairs} pairs left
+            <span className="font-display text-[2.4rem] font-semibold text-cream">{left}</span> of {d.pairs} pairs left
           </div>
         }
       />
       <div className="flex flex-1 flex-col items-center justify-center gap-8 text-center">
         {left === 0 ? (
-          <div className="font-display text-[6rem] font-bold tracking-[-0.03em]">Every pair found</div>
+          <div className="font-display text-[6rem] font-semibold tracking-[-0.03em]">Every pair found</div>
         ) : (
           <>
             <div className="text-[1.8rem] text-dust">Flipping now</div>
@@ -488,14 +488,14 @@ function MatchScore({ t, pairs, active }: { t: TeamId; pairs: number; active: bo
   const team = useTeam(t)
   return (
     <motion.div
-      animate={{ borderColor: active ? team.hex : 'rgba(255,236,210,0.09)' }}
-      className="rounded-[1.2rem] border-2 bg-panel/70 px-8 py-6"
+      animate={{ borderColor: active ? team.hex : 'oklch(20% 0.014 255 / 0.11)' }}
+      className="rounded-[1.2rem] border-2 sheet-sm px-8 py-6"
     >
-      <div className="font-display text-[1.8rem] font-semibold leading-tight tracking-[-0.02em]" style={{ color: team.hex }}>
+      <div className="font-display text-[1.8rem] font-semibold leading-tight tracking-[-0.02em]" style={{ color: team.textHex }}>
         {team.name}
       </div>
       <div className="mt-2 flex items-baseline gap-3">
-        <NumberTicker value={pairs} className="font-display text-[5rem] font-bold leading-none tracking-[-0.04em]" />
+        <NumberTicker value={pairs} className="font-display text-[5rem] font-semibold leading-none tracking-[-0.04em]" />
         <span className="text-[1.4rem] text-sand">pairs</span>
       </div>
     </motion.div>
@@ -518,7 +518,7 @@ function ChopsticksPlay({ index }: { index: number }) {
       <PlayHeader
         index={index}
         right={
-          <div className="rounded-full border border-line-strong bg-raised px-8 py-3 font-display text-[2rem] font-bold">
+          <div className="stock-lg rounded-full px-8 py-3 font-display text-[2rem] font-semibold">
             Round {round + 1} of {d.rounds}
           </div>
         }
@@ -566,9 +566,9 @@ function ChopCard({
   return (
     <div
       className="rounded-[1.2rem] border px-8 py-6"
-      style={{ borderColor: `${team.hex}55`, background: `linear-gradient(180deg, ${team.hex}1f, ${team.hex}08)` }}
+      style={teamCard(team.hex)}
     >
-      <div className="font-display text-[1.5rem] font-semibold leading-tight" style={{ color: team.hex }}>
+      <div className="font-display text-[1.5rem] font-semibold leading-tight" style={{ color: team.textHex }}>
         {team.name}
       </div>
       <AnimatePresence mode="wait">
@@ -578,7 +578,7 @@ function ChopCard({
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -8 }}
           transition={{ duration: 0.28, ease }}
-          className="mt-3 font-display text-[3.6rem] font-bold leading-none tracking-[-0.03em]"
+          className="mt-3 font-display text-[3.6rem] font-semibold leading-none tracking-[-0.03em]"
         >
           {now}
         </motion.div>
@@ -587,7 +587,7 @@ function ChopCard({
         <span>{next ? `Next: ${next}` : 'Last round'}</span>
         <span>
           {count != null && <span className="mr-4 text-cream">+{count}</span>}
-          Total <NumberTicker value={total} className="font-display text-[2rem] font-bold text-cream" />
+          Total <NumberTicker value={total} className="font-display text-[2rem] font-semibold text-cream" />
         </span>
       </div>
     </div>
@@ -617,7 +617,7 @@ function CharadesPlay({ index }: { index: number }) {
               animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
               exit={{ opacity: 0, y: -16, filter: 'blur(6px)' }}
               transition={{ duration: 0.28, ease }}
-              className="max-w-[80rem] font-display text-[8.5rem] font-bold leading-[1] tracking-[-0.04em]"
+              className="max-w-[80rem] font-display text-[8.5rem] font-semibold leading-[1] tracking-[-0.04em]"
             >
               {prompt}
             </motion.div>
@@ -625,10 +625,10 @@ function CharadesPlay({ index }: { index: number }) {
         </div>
         <div className="flex items-center justify-center gap-10 text-[1.8rem] text-sand">
           <span>
-            <NumberTicker value={live.correct} className="font-display text-[3rem] font-bold text-ok" /> correct
+            <NumberTicker value={live.correct} className="font-display text-[3rem] font-semibold text-ok" /> correct
           </span>
           <span>
-            <span className="font-display text-[3rem] font-bold text-cream">{live.passed}</span> passed
+            <span className="font-display text-[3rem] font-semibold text-cream">{live.passed}</span> passed
           </span>
         </div>
       </div>
@@ -647,14 +647,14 @@ function CharadesPlay({ index }: { index: number }) {
             </div>
           </>
         ) : (
-          <div className="font-display text-[5rem] font-bold">That&rsquo;s a wrap.</div>
+          <div className="font-display text-[5rem] font-semibold">That&rsquo;s a wrap.</div>
         )}
       </div>
       <div className="grid grid-cols-3 gap-6">
         {TEAM_IDS.map((t) => (
-          <div key={t} className="rounded-[1rem] border border-line bg-panel/70 px-6 py-4">
+          <div key={t} className="rounded-[1rem] sheet-sm px-6 py-4">
             <TeamLabel t={t} className="text-[1.6rem]" />
-            <div className="mt-1 font-display text-[3.4rem] font-bold">
+            <div className="mt-1 font-display text-[3.4rem] font-semibold">
               <NumberTicker value={totals[t]} />
               <span className="ml-3 text-[1.3rem] font-normal text-sand">
                 {d.turns.filter((x) => x.team === t && x.done).length} of {d.turns.filter((x) => x.team === t).length} turns

@@ -159,7 +159,7 @@ export function FeudController({ index }: { index: number }) {
           })}
         </div>
 
-        <div className="rounded-[14px] border border-line bg-ink px-5 py-4">
+        <div className="rounded-[14px] bg-ink shadow-[inset_0_1px_3px_oklch(20%_0.014_255/0.09)] px-5 py-4">
           <div className="font-display text-2xl font-semibold leading-snug tracking-[-0.01em]">{q.text || 'Untitled question'}</div>
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <Button
@@ -207,7 +207,7 @@ export function FeudController({ index }: { index: number }) {
                     {i + 1}
                   </span>
                   <span className="min-w-0 flex-1 truncate font-medium">{a.text || '—'}</span>
-                  <span className="font-display text-lg font-bold tabular-nums">{a.points}</span>
+                  <span className="font-display text-lg font-semibold tabular-nums">{a.points}</span>
                 </button>
               )
             })}
@@ -240,7 +240,7 @@ export function FeudController({ index }: { index: number }) {
         action={
           <div className="text-right">
             <div className="text-xs text-dust">{award ? 'Won' : 'On the board'}</div>
-            <div className="font-display text-3xl font-bold leading-none tabular-nums">{award ? award.points : bank}</div>
+            <div className="font-display text-3xl font-semibold leading-none tabular-nums">{award ? award.points : bank}</div>
           </div>
         }
       >
@@ -272,7 +272,7 @@ export function FeudController({ index }: { index: number }) {
                   <span
                     key={n}
                     className={cn(
-                      'flex size-9 items-center justify-center rounded-[8px] border font-display text-xl font-bold',
+                      'flex size-9 items-center justify-center rounded-[8px] border font-display text-xl font-semibold',
                       n <= d.strikes ? 'border-bad/50 bg-bad/15 text-bad' : 'border-line text-dust/40',
                     )}
                   >
@@ -598,8 +598,8 @@ function AnswerRow({
       dragControls={controls}
       onDragStart={onDragStart}
       onDragEnd={onDragEnd}
-      className="relative grid grid-cols-[2rem_1.5rem_1fr_5.5rem_2.25rem] items-center gap-2 rounded-[10px] bg-ink"
-      whileDrag={{ scale: 1.02, boxShadow: '0 10px 30px rgba(0,0,0,0.45)', zIndex: 10 }}
+      className="relative grid grid-cols-[2rem_1.5rem_1fr_5.5rem_2.25rem] items-center gap-2 rounded-[12px] stock"
+      whileDrag={{ scale: 1.02, boxShadow: 'var(--shadow-lift)', zIndex: 10 }}
     >
       <button
         type="button"

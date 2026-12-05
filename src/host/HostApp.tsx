@@ -68,7 +68,7 @@ export default function HostApp() {
       {/* sidebar */}
       <aside className="sticky top-0 flex h-dvh w-[264px] shrink-0 flex-col border-r border-line bg-ink">
         <div className="px-5 pb-4 pt-5">
-          <div className="font-display text-[19px] font-bold tracking-[-0.025em]">{s.settings.title}</div>
+          <div className="font-display text-[19px] font-semibold tracking-[-0.025em]">{s.settings.title}</div>
           <div className="text-xs text-dust">Host controls</div>
           <EventTabs page="/host" className="mt-3 flex w-full [&>a]:flex-1 [&>a]:justify-center [&>a]:px-1.5 [&>a]:text-[12px]" />
         </div>
@@ -100,20 +100,20 @@ export default function HostApp() {
                   if (s.current !== i) goToGame(i)
                 }}
                 className={cn(
-                  'press group flex w-full items-center gap-3 rounded-[9px] px-2.5 py-2 text-left text-[13.5px]',
-                  active ? 'bg-raised text-cream' : 'text-sand hover:bg-panel hover:text-cream',
+                  'press group flex w-full items-center gap-3 rounded-[11px] px-2.5 py-2 text-left text-[14px]',
+                  active ? 'stock text-cream' : 'text-sand hover:bg-raised/60 hover:text-cream',
                 )}
               >
                 <span
                   className={cn(
-                    'flex size-6 shrink-0 items-center justify-center rounded-[7px] border font-mono text-[11px]',
-                    done ? 'border-ok/40 bg-ok/10 text-ok' : active ? 'border-line-strong' : 'border-line text-dust',
+                    'flex size-6 shrink-0 items-center justify-center rounded-[8px] border font-display text-[12px] font-semibold',
+                    done ? 'border-transparent bg-ok/15 text-ok' : active ? 'border-transparent pear shadow-[inset_0_-2px_0_var(--color-pear-deep)]' : 'border-transparent stock text-dust',
                   )}
                 >
                   {done ? <Check className="size-3.5" /> : g.number}
                 </span>
                 <span className="truncate">{g.short}</span>
-                {s.current === i && <span className="ml-auto size-1.5 rounded-full bg-warn" aria-label="On TV" />}
+                {s.current === i && <span className="ml-auto flex items-center gap-1 text-[11px] font-medium text-dust" aria-label="On TV"><Tv className="size-3.5" /></span>}
               </button>
             )
           })}
@@ -138,13 +138,13 @@ export default function HostApp() {
           <span className="flex items-center gap-2 text-[13px] text-dust">
             <Tv className="size-4" /> TV shows
           </span>
-          <div className="flex flex-wrap gap-1 rounded-[11px] border border-line bg-ink p-1">
+          <div className="flex flex-wrap gap-1 rounded-[11px] bg-ink shadow-[inset_0_1px_3px_oklch(20%_0.014_255/0.09)] p-1">
             {VIEWS.map(({ v, label, Icon }) => (
               <button
                 key={v}
                 onClick={() => setView(v)}
                 className={cn(
-                  'press flex h-8 items-center gap-1.5 rounded-[8px] px-2.5 text-[13px] font-medium',
+                  'press flex h-8 items-center gap-1.5 rounded-[10px] px-2.5 text-[13px] font-medium',
                   s.view === v ? 'bg-cream text-night' : 'text-sand hover:text-cream',
                 )}
               >
@@ -200,8 +200,8 @@ function NavItem({
     <button
       onClick={onClick}
       className={cn(
-        'press flex w-full items-center gap-3 rounded-[9px] px-2.5 py-2 text-left text-[13.5px]',
-        active ? 'bg-raised text-cream' : 'text-sand hover:bg-panel hover:text-cream',
+        'press flex w-full items-center gap-3 rounded-[11px] px-2.5 py-2 text-left text-[14px]',
+        active ? 'stock text-cream' : 'text-sand hover:bg-raised/60 hover:text-cream',
       )}
     >
       <Icon className="size-4" />
@@ -222,9 +222,9 @@ function GamePage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <div className="text-[13px] text-dust">
-            Game {def.number} of {GAMES.length} · {def.skills.join(' + ')}
+            Game {def.number} of {GAMES.length}, {def.skills.join(' + ')}
           </div>
-          <h1 className="mt-1 font-display text-[34px] font-bold tracking-[-0.03em]">{def.title}</h1>
+          <h1 className="mt-1 font-display text-[34px] font-semibold tracking-[-0.03em]">{def.title}</h1>
           <p className="mt-1 text-sm text-sand">{def.format}</p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -248,7 +248,7 @@ function GamePage() {
               {def.rules.map((r) => (
                 <li key={r}>{r}</li>
               ))}
-              <li className="text-warn/90">Tiebreak: {def.tiebreak}</li>
+              <li className="mt-1 rounded-[10px] sugar px-3 py-2 text-cream">Tiebreak: {def.tiebreak}</li>
             </ul>
             <button
               className="mt-4 text-xs text-dust underline underline-offset-4 hover:text-bad"

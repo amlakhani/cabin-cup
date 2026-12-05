@@ -30,7 +30,7 @@ export function Section({
   className?: string
 }) {
   return (
-    <section className={cn('rounded-[var(--radius-card)] border border-line bg-panel p-5', className)}>
+    <section className={cn('rounded-[20px] sheet p-5', className)}>
       <header className="mb-4 flex items-start justify-between gap-4">
         <div>
           <h2 className="font-display text-[17px] font-semibold tracking-[-0.015em]">{title}</h2>
@@ -63,7 +63,7 @@ export function TimerControl({ presets }: { presets: { label: string; seconds: n
   const timer = useTimerRemaining()
   const { startTimer, pauseTimer, resumeTimer, clearTimer, addTime } = useStore.getState()
   return (
-    <div className="flex flex-wrap items-center gap-3 rounded-[12px] border border-line bg-ink p-3">
+    <div className="flex flex-wrap items-center gap-3 rounded-[12px] bg-ink shadow-[inset_0_1px_3px_oklch(20%_0.014_255/0.09)] p-3">
       <div
         className={cn(
           'min-w-[92px] font-display text-[32px] font-semibold tabular-nums tracking-[-0.02em]',
@@ -139,7 +139,7 @@ export function Stepper({
       <input
         inputMode="numeric"
         className={cn(
-          'w-16 rounded-[10px] border border-line bg-ink text-center font-display font-semibold tabular-nums outline-none focus:border-line-strong',
+          'w-16 rounded-[10px] bg-ink shadow-[inset_0_1px_3px_oklch(20%_0.014_255/0.09)] text-center font-display font-semibold tabular-nums outline-none focus:border-line-strong',
           big ? 'h-11 text-2xl' : 'h-9 text-lg',
         )}
         value={v ?? ''}
@@ -177,7 +177,7 @@ export function TeamScoreRow({
 }) {
   const team = useTeam(t)
   return (
-    <div className="flex items-center justify-between gap-4 rounded-[12px] border border-line bg-ink px-4 py-3">
+    <div className="flex items-center justify-between gap-4 rounded-[12px] bg-ink shadow-[inset_0_1px_3px_oklch(20%_0.014_255/0.09)] px-4 py-3">
       <div className="flex items-center gap-3">
         <span className="size-3.5 rounded-[5px]" style={{ background: team.hex }} />
         <div>
@@ -222,7 +222,7 @@ export function ResultPanel({ index }: { index: number }) {
           return (
             <li
               key={t}
-              className="flex items-center justify-between rounded-[10px] border border-line bg-ink px-3.5 py-2.5 text-sm"
+              className="flex items-center justify-between rounded-[10px] bg-ink shadow-[inset_0_1px_3px_oklch(20%_0.014_255/0.09)] px-3.5 py-2.5 text-sm"
             >
               <span className="flex items-center gap-3">
                 <span className={cn('w-9 font-display font-semibold', tied ? 'text-warn' : 'text-sand')}>
@@ -349,7 +349,7 @@ function ManualPlacement({
   const [p, setP] = useState<Partial<Placement>>(initial ?? {})
   const valid = new Set(Object.values(p)).size === 3 && TEAM_IDS.every((t) => p[t])
   return (
-    <div className="rounded-[12px] border border-line bg-ink p-3">
+    <div className="rounded-[12px] bg-ink shadow-[inset_0_1px_3px_oklch(20%_0.014_255/0.09)] p-3">
       <div className="grid gap-2">
         {TEAM_IDS.map((t) => (
           <div key={t} className="flex items-center justify-between gap-3">
@@ -396,14 +396,14 @@ export function Segmented<T extends string | number>({
   onChange: (v: T) => void
 }) {
   return (
-    <div className="inline-flex rounded-[10px] border border-line bg-ink p-1">
+    <div className="inline-flex gap-0.5 rounded-[12px] bg-ink p-1 shadow-[inset_0_1px_2px_oklch(20%_0.014_255/0.08)]">
       {options.map((o) => (
         <button
           key={String(o.value)}
           onClick={() => onChange(o.value)}
           className={cn(
-            'press h-8 whitespace-nowrap rounded-[7px] px-3 text-[13px] font-medium',
-            value === o.value ? 'bg-raised text-cream shadow-[0_1px_2px_rgb(0_0_0/0.4)]' : 'text-dust hover:text-cream',
+            'press h-8 whitespace-nowrap rounded-[9px] px-3 text-[13px] font-medium',
+            value === o.value ? 'stock text-cream' : 'text-dust hover:text-cream',
           )}
         >
           {o.label}

@@ -5,8 +5,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
 import { ArrowDown, MonitorPlay, SlidersHorizontal, Swords, Clock } from 'lucide-react'
 import { GAMES } from '@/lib/games'
-import { useStore } from '@/lib/store'
-import { EmberField } from '@/components/fx/ember-field'
+import { useStore, COLORS, TEAM_IDS, teamName } from '@/lib/store'
 import { buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { BASE, EVENT } from '@/lib/event'
@@ -16,79 +15,112 @@ gsap.registerPlugin(ScrollTrigger, useGSAP)
 
 const ease = [0.23, 1, 0.32, 1] as const
 
+const TRAILER = EVENT === 'trailer'
+const NUM = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten']
+const cap = (w: string) => w[0].toUpperCase() + w.slice(1)
+
 export default function Landing() {
   const settings = useStore((s) => s.settings)
-  const words = settings.title.split(' ')
+  const headline = TRAILER
+    ? `${cap(NUM[GAMES.length] ?? String(GAMES.length))} games. Two teams. One night.`
+    : 'Ten games. Three teams. One cup.'
+  const lines = headline.split('. ').map((l, i, a) => (i < a.length - 1 ? `${l}.` : l))
   return (
-    <div className="bg-night text-cream">
-      {/* hero */}
-      <section className="relative flex min-h-[92dvh] flex-col items-center justify-center overflow-hidden px-6 text-center">
-        <EmberField density={50} className="opacity-60" />
-        <EventTabs className="absolute left-1/2 top-5 z-10 -translate-x-1/2" />
-        <div className="relative text-sm text-sand sm:text-base">{settings.subtitle}</div>
-        <h1 className="relative mt-3 font-display text-[clamp(4rem,14vw,11rem)] font-extrabold leading-[0.88] tracking-[-0.04em]">
-          {words.map((w, i) => (
-            <span key={i} className="inline-block overflow-hidden pb-[0.08em] align-bottom">
-              <motion.span
-                className="inline-block"
-                initial={{ y: '105%' }}
-                animate={{ y: '0%' }}
-                transition={{ duration: 0.4, ease, delay: 0.05 + i * 0.08 }}
-              >
-                {w}
-                {i < words.length - 1 && ' '}
-              </motion.span>
-            </span>
-          ))}
-        </h1>
-        <p className="relative mt-6 max-w-[36rem] text-[17px] leading-relaxed text-sand">
-          {EVENT === 'trailer'
-            ? `A Thanksgiving warm-up for the Cabin Cup: ${GAMES.length} games, two teams of twelve. Here are the rules.`
-            : 'Ten games, three teams of eight, one cup. Here are the rules so nobody can say they didn\u2019t know.'}
-        </p>
-        <div className="relative mt-8 flex flex-wrap justify-center gap-3">
-          <a href="#games" className={cn(buttonVariants({ variant: 'primary', size: 'lg' }))}>
-            Read the rules <ArrowDown />
-          </a>
-          <a href={`${BASE}/host`} className={cn(buttonVariants({ variant: 'secondary', size: 'lg' }))}>
-            <SlidersHorizontal /> Host controls
-          </a>
-          <a href={`${BASE}/show`} className={cn(buttonVariants({ variant: 'ghost', size: 'lg' }))}>
-            <MonitorPlay /> TV screen
-          </a>
-        </div>
-      </section>
+    <div className="text-cream">
+      <div className="mx-auto max-w-[1180px] px-5 sm:px-8">
+        <nav className="flex flex-wrap items-center justify-between gap-3 py-5">
+          <div className="font-display text-[19px] font-semibold tracking-[-0.02em] sm:text-[22px]">{settings.title}</div>
+          <EventTabs />
+        </nav>
 
-      <ScoringStrip points={settings.points} />
+        {/* hero: the headline beside the teams laid out on a sugar-paper mat */}
+        <section className="grid items-center gap-12 pb-24 pt-8 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-14 md:pt-12">
+          <div>
+            <h1 className="font-display text-[clamp(2.9rem,6.2vw,4.75rem)] font-semibold leading-[1.02] tracking-[-0.035em]">
+              {lines.map((l, i) => (
+                <span key={i} className="block overflow-hidden pb-[0.06em]">
+                  <motion.span
+                    className="block"
+                    initial={{ y: '105%' }}
+                    animate={{ y: '0%' }}
+                    transition={{ duration: 0.45, ease, delay: 0.05 + i * 0.09 }}
+                  >
+                    {l}
+                  </motion.span>
+                </span>
+              ))}
+            </h1>
+            <p className="mt-5 max-w-[30ch] text-[19px] leading-relaxed text-sand">
+              {TRAILER
+                ? 'A Thanksgiving warm-up for the Cabin Cup, two teams of twelve. Here are the rules.'
+                : 'Three teams of eight. Here are the rules, so nobody can say they didn\u2019t know.'}
+            </p>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <a href="#games" className={cn(buttonVariants({ variant: 'primary', size: 'lg' }), 'h-[52px] px-6 text-[16px]')}>
+                Read the rules <ArrowDown />
+              </a>
+              <a href={`${BASE}/host`} className={cn(buttonVariants({ variant: 'secondary', size: 'lg' }), 'h-[52px] px-6 text-[16px]')}>
+                <SlidersHorizontal /> Host controls
+              </a>
+              <a
+                href={`${BASE}/show`}
+                className="press ml-1 inline-flex items-center gap-2 rounded-md text-[16px] font-semibold text-blue underline decoration-2 underline-offset-[5px] hover:decoration-[3px]"
+              >
+                <MonitorPlay className="size-4" /> TV screen
+              </a>
+            </div>
+          </div>
+          <TeamMat points={settings.points} />
+        </section>
+      </div>
+
       <GameRail />
 
-      <footer className="border-t border-line px-6 py-10 text-center text-sm text-dust">
-        {settings.title} · {[settings.place, settings.date].filter(Boolean).join(' · ')}
+      <footer className="bg-[oklch(20%_0.014_255)] px-6 pb-12 pt-4 text-center text-sm text-[oklch(78%_0.02_255)]">
+        <div>{settings.title}</div>
+        <div className="mt-1">{[settings.subtitle, settings.place, settings.date].filter(Boolean).join(', ')}</div>
       </footer>
     </div>
   )
 }
 
-function ScoringStrip({ points }: { points: [number, number, number] }) {
+/** The signature: each team as a card on a torn sheet of sugar paper, with the points band under them. */
+function TeamMat({ points }: { points: [number, number, number] }) {
+  const teams = useStore((s) => s.teams)
+  const places = TRAILER ? ['1st', '2nd'] : ['1st', '2nd', '3rd']
+  const tilt = TRAILER ? ['-rotate-[2deg]', 'rotate-[1.5deg] translate-y-1.5'] : ['-rotate-[2.5deg]', '', 'rotate-[2deg] translate-y-1.5']
   return (
-    <section className="mx-auto grid max-w-[1100px] gap-10 px-6 py-20 md:grid-cols-[1fr_1.2fr] md:items-center">
-      <h2 className="font-display text-[clamp(2.2rem,5vw,3.6rem)] font-bold leading-[0.98] tracking-[-0.03em]">
-        {EVENT === 'trailer' ? 'Every game pays out to both teams.' : 'Every game pays out to all three teams.'}
-      </h2>
-      <div className={cn('grid gap-3', EVENT === 'trailer' ? 'grid-cols-2' : 'grid-cols-3')}>
-        {(EVENT === 'trailer' ? ['1st', '2nd'] : ['1st', '2nd', '3rd']).map((p, i) => (
-          <div key={p} className="rounded-[14px] border border-line bg-panel px-5 py-5">
-            <div className="text-sm text-dust">{p} place</div>
-            <div className="mt-1 font-display text-[44px] font-bold leading-none tracking-[-0.03em]">{points[i]}</div>
-            <div className="text-sm text-sand">points</div>
+    <div>
+      <div className="sugar torn relative rotate-[-1deg] rounded-[28px] px-5 pb-7 pt-8 shadow-paper sm:px-8 sm:pb-9 sm:pt-10">
+        <div className="rotate-[1deg]">
+          <div className="mb-4 flex items-baseline justify-between text-[15px] text-sand">
+            <span>The teams</span>
+            <span>{TRAILER ? '12 players each' : '8 players each'}</span>
           </div>
-        ))}
-        <p className="col-span-full mt-2 text-[15px] leading-relaxed text-sand">
-          Ties get settled on the spot with each game&rsquo;s tiebreaker. Most points after {GAMES.length === 10 ? 'ten' : GAMES.length} games takes the {EVENT === 'trailer' ? 'night' : 'cup'}. If
-          points are level at the end, the team with more game wins takes it.
-        </p>
+          <div className={cn('grid gap-3 sm:gap-4', TRAILER ? 'grid-cols-2' : 'grid-cols-3')}>
+            {TEAM_IDS.map((t, i) => (
+              <div key={t} className={cn('sheet flex min-h-[190px] flex-col gap-2.5 rounded-[20px] p-3.5 sm:min-h-[220px] sm:p-4', tilt[i])}>
+                <div className="h-14 rounded-[14px] sm:h-16" style={{ background: COLORS[teams[t].color].hex }} />
+                <b className="font-display text-[17px] font-semibold leading-[1.1] tracking-[-0.02em] sm:text-[21px]">{teamName(teams, t).replace(/^Team (?!\d)/, '')}</b>
+                {teams[t].name.trim() && <span className="mt-auto text-[14px] text-dust">Team {i + 1}</span>}
+              </div>
+            ))}
+          </div>
+          <div className={cn('pear mt-5 grid rounded-[20px] px-5 py-4', TRAILER ? 'grid-cols-2' : 'grid-cols-3')}>
+            {places.map((p, i) => (
+              <div key={p} className="text-[14px] text-sand">
+                <strong className="block font-display text-[clamp(2rem,4vw,2.8rem)] font-semibold leading-none tracking-[-0.03em] text-cream">{points[i]}</strong>
+                points for {p}
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
-    </section>
+      <p className="mt-6 max-w-[56ch] text-[15px] leading-relaxed text-sand">
+        Ties get settled on the spot with each game&rsquo;s tiebreaker. Most points after {GAMES.length === 10 ? 'ten' : GAMES.length} games takes the{' '}
+        {TRAILER ? 'night' : 'cup'}. If points are level at the end, the team with more game wins takes it.
+      </p>
+    </div>
   )
 }
 
@@ -126,12 +158,12 @@ function GameRail() {
   )
 
   return (
-    <section id="games" ref={root} className="relative overflow-hidden border-t border-line">
-      <div className="flex min-h-dvh flex-col justify-center py-16">
+    <section id="games" ref={root} className="torn-top relative -mb-px overflow-hidden bg-[oklch(20%_0.014_255)] pt-6 text-[oklch(97%_0.012_95)]">
+      <div className="flex min-h-dvh flex-col justify-center py-20">
         <div className="mx-auto mb-10 flex w-full max-w-[1100px] items-end justify-between gap-6 px-6">
-          <h2 className="font-display text-[clamp(2.2rem,5vw,3.6rem)] font-bold tracking-[-0.03em]">{EVENT === 'trailer' ? `The ${GAMES.length} games` : 'The ten games'}</h2>
-          <div className="hidden h-1 w-48 overflow-hidden rounded-full bg-cream/10 min-[900px]:block">
-            <div ref={bar} className="h-full origin-left scale-x-0 rounded-full bg-cream" />
+          <h2 className="font-display text-[clamp(2.2rem,5vw,3.6rem)] font-semibold tracking-[-0.03em]">{EVENT === 'trailer' ? `The ${GAMES.length} games` : 'The ten games'}</h2>
+          <div className="hidden h-2 w-48 overflow-hidden rounded-full bg-[oklch(30%_0.014_255)] min-[900px]:block">
+            <div ref={bar} className="h-full origin-left scale-x-0 rounded-full bg-pear" />
           </div>
         </div>
         <div
@@ -141,20 +173,20 @@ function GameRail() {
           {GAMES.map((g) => (
             <article
               key={g.id}
-              className="flex flex-col rounded-[16px] border border-line bg-panel p-7 min-[900px]:h-[min(68vh,620px)] min-[900px]:w-[440px]"
+              className="sheet flex flex-col rounded-[22px] p-7 text-cream odd:rotate-[-0.6deg] even:rotate-[0.5deg] min-[900px]:h-[min(68vh,620px)] min-[900px]:w-[440px]"
             >
               <div className="flex items-baseline justify-between">
-                <span className="font-display text-[64px] font-black leading-[0.8] tracking-[-0.05em] text-cream/15">
+                <span className="stock-lg flex size-14 items-center justify-center rounded-[16px] font-display text-[28px] font-semibold tracking-[-0.03em]">
                   {g.number}
                 </span>
-                <span className="text-[13px] text-dust">{g.skills.join(' + ')}</span>
+                <span className="text-[14px] text-dust">{g.skills.join(' + ')}</span>
               </div>
-              <h3 className="mt-5 font-display text-[28px] font-bold leading-[1.02] tracking-[-0.025em]">{g.title}</h3>
+              <h3 className="mt-5 font-display text-[28px] font-semibold leading-[1.02] tracking-[-0.025em]">{g.title}</h3>
               <p className="mt-3 text-[15px] leading-relaxed text-cream/90">{g.objective}</p>
               <ol className="mt-5 grid gap-2.5 text-[14px] leading-relaxed text-sand">
                 {g.howTo.map((s, i) => (
                   <li key={i} className="grid grid-cols-[20px_1fr] gap-2">
-                    <span className="font-mono text-[12px] leading-[1.6] text-dust">{i + 1}</span>
+                    <span className="font-display text-[14px] font-semibold leading-[1.5] text-dust">{i + 1}</span>
                     {s}
                   </li>
                 ))}
@@ -164,7 +196,7 @@ function GameRail() {
                   <Clock className="size-4 text-dust" /> {g.format}
                 </div>
                 <div className="flex items-start gap-2 text-sand">
-                  <Swords className="mt-0.5 size-4 shrink-0 text-warn" /> {g.tiebreak}
+                  <Swords className="mt-0.5 size-4 shrink-0 text-coral" /> {g.tiebreak}
                 </div>
               </div>
             </article>

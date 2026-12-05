@@ -1,38 +1,64 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/bricolage-grotesque/wdth.css';
-@import '@fontsource-variable/instrument-sans/wdth.css';
-@import '@fontsource-variable/jetbrains-mono';
+@import '@fontsource-variable/fredoka/wdth.css';
 
+/* Hallmark v2.0.0 · theme: hum (Card Table) · redesign: restyle · genre playful · scope app
+   signature: card stock on a paper table (raised controls with a pressed bottom edge, paper drop shadows, torn kraft strips)
+   Fredoka stands in for Chillax (not on npm). Token names are kept from the old theme so every screen re-points at once:
+   night = the table paper, ink = a deeper paper, panel = card stock, raised = a pressed card, cream = the ink type. */
 @theme {
-  --font-display: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-sans: 'Instrument Sans Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+  --font-display: 'Fredoka Variable', ui-rounded, ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Fredoka Variable', ui-rounded, ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Fredoka Variable', ui-rounded, ui-sans-serif, system-ui, sans-serif;
 
-  --color-night: #100e0b;
-  --color-ink: #16130f;
-  --color-panel: #1c1813;
-  --color-raised: #26211a;
-  --color-hover: #2f2920;
-  --color-line: rgb(255 236 210 / 0.09);
-  --color-line-strong: rgb(255 236 210 / 0.18);
-  --color-cream: #f6efe3;
-  --color-sand: #c9bca8;
-  --color-dust: #9c8f7c;
-  --color-ok: #8fd18a;
-  --color-warn: #f5c143;
-  --color-bad: #f07a6a;
+  --color-night: oklch(97% 0.012 95);
+  --color-ink: oklch(94.5% 0.018 95);
+  --color-panel: oklch(98.8% 0.007 95);
+  --color-raised: oklch(91.5% 0.022 95);
+  --color-hover: oklch(88.5% 0.026 95);
+  --color-line: oklch(20% 0.014 255 / 0.11);
+  --color-line-strong: oklch(20% 0.014 255 / 0.22);
+  --color-cream: oklch(20% 0.014 255);
+  --color-sand: oklch(33% 0.014 255);
+  --color-dust: oklch(47% 0.014 255);
+  --color-ok: oklch(52% 0.15 150);
+  --color-warn: oklch(55% 0.13 75);
+  --color-bad: oklch(55% 0.2 25);
+  --color-white: oklch(99.4% 0.004 95);
+  --color-black: oklch(20% 0.014 255);
+
+  /* card table */
+  --color-paper: oklch(97% 0.012 95);
+  --color-card: oklch(98.8% 0.007 95);
+  --color-edge: oklch(83% 0.04 88);
+  --color-pear: oklch(87% 0.175 96);
+  --color-pear-deep: oklch(72% 0.16 92);
+  --color-blue: oklch(50% 0.17 250);
+  --color-coral: oklch(70% 0.2 22);
+  --color-kraft: oklch(63% 0.085 62);
+  --color-sugar: oklch(89% 0.035 236);
+  --color-shade: oklch(20% 0.014 255 / 0.45);
+
+  --shadow-paper-sm: 0 0 0 0.5px oklch(20% 0.014 255 / 0.18), 0 1px 2px oklch(20% 0.014 255 / 0.08), 0 4px 10px -2px oklch(20% 0.014 255 / 0.08);
+  --shadow-paper: 0 0 0 0.5px oklch(20% 0.014 255 / 0.2), 0 2px 3px oklch(20% 0.014 255 / 0.08), 0 12px 24px -6px oklch(20% 0.014 255 / 0.16);
+  --shadow-lift: 0 0 0 0.5px oklch(20% 0.014 255 / 0.2), 0 4px 6px oklch(20% 0.014 255 / 0.08), 0 24px 48px -12px oklch(20% 0.014 255 / 0.24);
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 
-  --radius-card: 14px;
+  --radius-card: 18px;
+}
+
+:root {
+  --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.3  0 0 0 0 0.25  0 0 0 0 0.1  0 0 0 .08 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  --torn-top: polygon(0 1.4rem, 6% .5rem, 13% 1.1rem, 21% 0, 30% .9rem, 38% .2rem, 47% 1.1rem, 55% .4rem, 63% 1.2rem, 72% .2rem, 80% .9rem, 89% .2rem, 96% 1.1rem, 100% .4rem, 100% 100%, 0 100%);
+  --torn-both: polygon(0 4%, 6% 1%, 13% 3%, 21% 0, 30% 2.5%, 38% .5%, 47% 3%, 55% 1%, 63% 3.5%, 72% .5%, 80% 2.5%, 89% .5%, 96% 3%, 100% 1%, 100% 97%, 93% 99.5%, 84% 97.5%, 76% 100%, 67% 98%, 58% 100%, 49% 97.5%, 40% 99.5%, 31% 97%, 22% 99.5%, 13% 97.5%, 5% 100%, 0 98%);
 }
 
 @layer base {
   html {
-    color-scheme: dark;
-    background: var(--color-night);
+    color-scheme: light;
+    background: var(--color-night) var(--grain);
     color: var(--color-cream);
     -webkit-font-smoothing: antialiased;
     font-family: var(--font-sans);
@@ -43,17 +69,17 @@
     min-height: 100dvh;
   }
   ::selection {
-    background: rgb(246 239 227 / 0.88);
-    color: #100e0b;
+    background: var(--color-pear);
+    color: var(--color-cream);
   }
   :focus-visible {
-    outline: 2px solid var(--color-cream);
+    outline: 2.5px solid var(--color-blue);
     outline-offset: 2px;
     border-radius: 6px;
   }
   input,
   textarea {
-    caret-color: var(--color-warn);
+    caret-color: var(--color-blue);
   }
   h1,
   h2,
@@ -63,7 +89,7 @@
   }
   * {
     scrollbar-width: thin;
-    scrollbar-color: rgb(255 236 210 / 0.18) transparent;
+    scrollbar-color: var(--color-line-strong) transparent;
   }
   button {
     cursor: pointer;
@@ -82,14 +108,59 @@
     transform: scale(0.97);
   }
   .display-tight {
-    letter-spacing: -0.03em;
-    line-height: 0.92;
+    letter-spacing: -0.035em;
+    line-height: 0.98;
   }
+  /* the table: warm paper with fibre grain */
   .grain-glow {
-    background:
-      radial-gradient(60% 50% at 50% 0%, rgb(255 190 120 / 0.10), transparent 70%),
-      radial-gradient(40% 40% at 85% 100%, rgb(255 140 80 / 0.06), transparent 70%),
-      var(--color-night);
+    background: var(--color-night) var(--grain);
+  }
+  .grain {
+    background-image: var(--grain);
+  }
+  /* card stock: a raised control or tile with a pressed bottom edge */
+  .stock {
+    background-color: var(--color-card);
+    background-image: var(--grain);
+    box-shadow: inset 0 -3px 0 var(--color-edge), 0 1px 2px oklch(20% 0.014 255 / 0.08);
+  }
+  .stock-lg {
+    background-color: var(--color-card);
+    background-image: var(--grain);
+    box-shadow: inset 0 -5px 0 var(--color-edge), 0 1px 2px oklch(20% 0.014 255 / 0.1);
+  }
+  /* a sheet laid on the table */
+  .sheet {
+    background-color: var(--color-card);
+    background-image: var(--grain);
+    box-shadow: var(--shadow-paper);
+  }
+  .sheet-sm {
+    background-color: var(--color-card);
+    background-image: var(--grain);
+    box-shadow: var(--shadow-paper-sm);
+  }
+  .kraft {
+    background-color: var(--color-kraft);
+    background-image: var(--grain);
+  }
+  .sugar {
+    background-color: var(--color-sugar);
+    background-image: var(--grain);
+  }
+  .pear {
+    background-color: var(--color-pear);
+    background-image: var(--grain);
+  }
+  .torn-top {
+    clip-path: var(--torn-top);
+  }
+  .torn {
+    clip-path: var(--torn-both);
+  }
+  /* a highlighter stroke under a phrase */
+  .marker {
+    background: linear-gradient(transparent 55%, var(--color-pear) 55% 92%, transparent 92%);
   }
 }
 

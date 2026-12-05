@@ -78,12 +78,13 @@ export interface Team {
 }
 
 export const COLORS = {
-  ember: { label: 'Ember', hex: '#F2683C', ink: '#2A0F05' },
-  glacier: { label: 'Glacier', hex: '#5AB0F0', ink: '#04182A' },
-  meadow: { label: 'Meadow', hex: '#A6D65A', ink: '#142205' },
-  plum: { label: 'Plum', hex: '#C784F0', ink: '#200833' },
-  marigold: { label: 'Marigold', hex: '#F5C143', ink: '#2B1E00' },
-  rose: { label: 'Rose', hex: '#F27A9E', ink: '#2E0816' },
+  // hex fills a chip or a card; text is the same colour deep enough to read on the paper table
+  ember: { label: 'Ember', hex: '#F2683C', ink: '#2A0F05', text: '#C2410C' },
+  glacier: { label: 'Glacier', hex: '#5AB0F0', ink: '#04182A', text: '#1D6FB0' },
+  meadow: { label: 'Meadow', hex: '#A6D65A', ink: '#142205', text: '#4A7A16' },
+  plum: { label: 'Plum', hex: '#C784F0', ink: '#200833', text: '#8A3DBF' },
+  marigold: { label: 'Marigold', hex: '#F5C143', ink: '#2B1E00', text: '#946500' },
+  rose: { label: 'Rose', hex: '#F27A9E', ink: '#2E0816', text: '#C23A66' },
 } as const
 export type ColorKey = keyof typeof COLORS
 

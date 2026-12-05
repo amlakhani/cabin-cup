@@ -4,7 +4,7 @@ import { useStore, COLORS, TEAM_IDS, TEAM_GRID, type TeamId, teamName} from '@/l
 import { useTeam, useTimerRemaining } from '@/lib/hooks'
 import { standings } from '@/lib/scoring'
 import { NumberTicker } from '@/components/fx/number-ticker'
-import { cn, fmtTime } from '@/lib/utils'
+import { cn, fmtTime, teamCard } from '@/lib/utils'
 import { GAMES } from '@/lib/games'
 import { Swords } from 'lucide-react'
 
@@ -28,24 +28,24 @@ export function BigTimer({ className, size = 'lg' }: { className?: string; size?
     <div className={cn('flex flex-col items-center', className)}>
       <div
         className={cn(
-          'font-display font-bold tabular-nums leading-none tracking-[-0.04em] transition-colors duration-300',
+          'font-display font-semibold tabular-nums leading-none tracking-[-0.04em] transition-colors duration-300',
           sz,
-          t.done ? 'text-bad' : low ? 'text-warn' : 'text-cream',
+          t.done ? 'text-bad' : low ? 'text-coral' : 'text-cream',
         )}
         role="timer"
         aria-live="off"
       >
         {t.done ? 'Time!' : fmtTime(t.remainingMs)}
       </div>
-      <div className="mt-4 h-2 w-[60%] min-w-48 overflow-hidden rounded-full bg-cream/10">
+      <div className="mt-4 h-3 w-[60%] min-w-48 overflow-hidden rounded-full bg-raised shadow-[inset_0_1px_2px_oklch(20%_0.014_255/0.12)]">
         <div
-          className={cn('h-full rounded-full', t.done ? 'bg-bad' : low ? 'bg-warn' : 'bg-cream')}
+          className={cn('h-full rounded-full', t.done ? 'bg-bad' : low ? 'bg-coral' : 'bg-pear-deep')}
           style={{ width: `${pct * 100}%`, transition: t.running ? 'width 120ms linear' : 'width 300ms var(--ease-out)' }}
         />
       </div>
       <div className="mt-3 text-[1.35rem] text-sand">
         {t.label}
-        {!t.running && !t.done && ' · paused'}
+        {!t.running && !t.done && ', paused'}
       </div>
     </div>
   )
@@ -113,7 +113,7 @@ export function TeamLabel({ t, className }: { t: TeamId; className?: string }) {
   const team = useTeam(t)
   return (
     <span className={cn('inline-flex items-center gap-[0.45em]', className)}>
-      <span className="inline-block size-[0.55em] rounded-full" style={{ background: team.hex }} />
+      <span className="inline-block size-[0.62em] rounded-[0.2em]" style={{ background: team.hex }} />
       {team.name}
     </span>
   )
@@ -124,26 +124,27 @@ export function TopBar() {
   const s = useStore()
   const st = standings(s)
   return (
-    <div className="relative z-10 flex items-center justify-between px-12 pt-8 text-[1.1rem]">
-      <div className="font-display font-semibold tracking-[-0.015em] text-sand">
-        {s.settings.title} <span className="text-dust">· {s.settings.subtitle}</span>
+    <div className="relative z-10 flex items-center justify-between gap-6 px-12 pt-8 text-[1.15rem]">
+      <div className="font-display text-[1.6rem] font-semibold tracking-[-0.02em] text-cream">{s.settings.title}</div>
+      <div className="flex items-center gap-[0.45rem]" aria-label={`Game ${s.current + 1} of ${GAMES.length}`}>
+        {GAMES.map((g, i) =>
+          i === s.current ? (
+            <span key={g.id} className="pear flex h-[1.6rem] items-center rounded-[0.5rem] px-3 text-[0.95rem] font-semibold shadow-[inset_0_-3px_0_var(--color-pear-deep)]">
+              {i + 1} of {GAMES.length}
+            </span>
+          ) : (
+            <span
+              key={g.id}
+              className={cn('size-[1.6rem] rounded-[0.5rem]', s.games[i].result ? 'bg-raised' : 'stock')}
+            />
+          ),
+        )}
       </div>
-      <div className="flex items-center gap-2" aria-label={`Game ${s.current + 1} of ${GAMES.length}`}>
-        {GAMES.map((g, i) => (
-          <span
-            key={g.id}
-            className={cn(
-              'h-2 rounded-full transition-all duration-300',
-              i === s.current ? 'w-8 bg-cream' : s.games[i].result ? 'w-2 bg-cream/50' : 'w-2 bg-cream/15',
-            )}
-          />
-        ))}
-      </div>
-      <div className="flex items-center gap-5">
+      <div className="flex items-center gap-3">
         {TEAM_IDS.map((t) => (
-          <span key={t} className="flex items-center gap-2">
-            <TeamLabel t={t} className="text-sand" />
-            <NumberTicker value={st.totals[t]} className="font-display font-bold text-cream" />
+          <span key={t} className="stock flex items-center gap-3 whitespace-nowrap rounded-[1rem] px-4 pb-[0.65rem] pt-2">
+            <TeamLabel t={t} className="text-cream" />
+            <NumberTicker value={st.totals[t]} className="font-display text-[1.5rem] font-semibold text-cream" />
           </span>
         ))}
       </div>
@@ -183,11 +184,11 @@ export function PulseToast() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -8, scale: 0.98 }}
             transition={{ duration: 0.3, ease }}
-            className="rounded-full px-10 py-4 font-display text-[2.6rem] font-bold tracking-[-0.02em] shadow-[0_20px_50px_-10px_rgb(0_0_0/0.6)]"
+            className="rounded-full px-10 py-4 font-display text-[2.6rem] font-semibold tracking-[-0.02em] shadow-lift"
             style={
               shown.kind === 'pass'
-                ? { background: '#2f2920', color: '#f6efe3' }
-                : { background: color?.hex ?? '#f6efe3', color: color?.ink ?? '#100e0b' }
+                ? { background: 'var(--color-card)', color: 'var(--color-cream)' }
+                : { background: color?.hex ?? 'var(--color-pear)', color: color?.ink ?? 'var(--color-cream)' }
             }
           >
             {text}
@@ -207,10 +208,10 @@ export function TiebreakBanner({ index }: { index: number }) {
           initial={{ opacity: 0, y: -12 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -8 }}
-          className="absolute inset-x-0 top-24 z-30 mx-auto flex w-fit items-center gap-4 rounded-full border border-warn/40 bg-[#2b2311] px-8 py-4 text-[1.7rem]"
+          className="absolute inset-x-0 top-24 z-30 mx-auto flex w-fit items-center gap-4 rounded-full sugar px-8 py-4 text-[1.7rem] shadow-paper"
         >
-          <Swords className="size-8 text-warn" />
-          <span className="font-display font-bold text-warn">Tiebreaker</span>
+          <Swords className="size-8 text-blue" />
+          <span className="font-display font-semibold text-blue">Tiebreaker</span>
           <span className="text-cream">{GAMES[index].tiebreak}</span>
         </motion.div>
       )}
@@ -243,13 +244,13 @@ function ScoreTile({ t, value, unit, hidden, compact }: { t: TeamId; value: numb
   return (
     <div
       className={cn('rounded-[1.2rem] border', compact ? 'px-6 py-4' : 'px-8 py-6')}
-      style={{ borderColor: `${team.hex}55`, background: `linear-gradient(180deg, ${team.hex}1f, ${team.hex}08)` }}
+      style={teamCard(team.hex)}
     >
-      <div className={cn('font-display font-semibold leading-tight tracking-[-0.02em]', compact ? 'text-[1.4rem]' : 'text-[2rem]')} style={{ color: team.hex }}>
+      <div className={cn('font-display font-semibold leading-tight tracking-[-0.02em]', compact ? 'text-[1.4rem]' : 'text-[2rem]')} style={{ color: team.textHex }}>
         {team.name}
       </div>
       <div className="mt-2 flex items-baseline gap-3">
-        <span className={cn('font-display font-bold leading-none tracking-[-0.04em]', compact ? 'text-[3.4rem]' : 'text-[5.5rem]')}>
+        <span className={cn('font-display font-semibold leading-none tracking-[-0.04em]', compact ? 'text-[3.4rem]' : 'text-[5.5rem]')}>
           {hidden || value == null ? <span className="text-cream/25">–</span> : <NumberTicker value={value} />}
         </span>
         {unit && <span className="text-[1.4rem] text-sand">{unit}</span>}

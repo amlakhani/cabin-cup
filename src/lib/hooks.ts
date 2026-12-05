@@ -21,7 +21,7 @@ export function useTimerRemaining() {
 
 export function useTeam(t: TeamId) {
   const team = useStore((s) => s.teams[t])
-  return { ...team, name: teamName({ [t]: team } as unknown as Record<TeamId, { name: string }>, t), hex: COLORS[team.color].hex, inkHex: COLORS[team.color].ink }
+  return { ...team, name: teamName({ [t]: team } as unknown as Record<TeamId, { name: string }>, t), hex: COLORS[team.color].hex, inkHex: COLORS[team.color].ink, textHex: COLORS[team.color].text }
 }
 
 export function useTeamColors() {

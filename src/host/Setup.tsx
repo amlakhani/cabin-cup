@@ -22,7 +22,7 @@ export function SetupPage({ onNext }: { onNext: () => void }) {
   return (
     <div className="grid gap-5">
       <div>
-        <h1 className="font-display text-[34px] font-bold tracking-[-0.03em]">Event setup</h1>
+        <h1 className="font-display text-[34px] font-semibold tracking-[-0.03em]">Event setup</h1>
         <p className="mt-1 text-sm text-sand">
           Name the night, then open the TV window and drag it onto the TV. Everything saves as you type.
         </p>
@@ -142,7 +142,7 @@ function SaveRestore() {
         {backups.length ? (
           <ul className="grid gap-1.5">
             {backups.map((b) => (
-              <li key={b.at} className="flex items-center gap-3 rounded-[10px] border border-line bg-ink px-3 py-2 text-[13px]">
+              <li key={b.at} className="flex items-center gap-3 rounded-[10px] bg-ink shadow-[inset_0_1px_3px_oklch(20%_0.014_255/0.09)] px-3 py-2 text-[13px]">
                 <span className="text-cream">{b.why}</span>
                 <span className="text-dust">{when(b.at)}</span>
                 <Button

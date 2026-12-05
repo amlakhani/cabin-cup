@@ -24,6 +24,8 @@ const ease = [0.23, 1, 0.32, 1] as const
 const q = new URLSearchParams(location.search)
 const NAMES: Record<Team, string> = { A: q.get('a') || 'Team 1', B: q.get('b') || 'Team 2' }
 const COLORS: Record<Team, string> = { A: q.get('ac') || '#F06A3B', B: q.get('bc') || '#F5C143' }
+/** A team colour deep enough to read as text on the paper. */
+const deep = (hex: string) => `color-mix(in oklch, ${hex} 62%, oklch(20% 0.014 255))`
 const TURN = Math.min(300, Math.max(10, Number(q.get('t')) || 60))
 const SKIPS = q.has('s') ? Number(q.get('s')) : 3 // -1 = unlimited
 const ROOM = q.get('r') // private channel to the host laptop; none = offline mode
@@ -281,7 +283,7 @@ export default function CardApp() {
   const tone = COLORS[team]
 
   return (
-    <div className="flex min-h-dvh flex-col bg-night text-cream [touch-action:manipulation] select-none">
+    <div className="grain-glow flex min-h-dvh flex-col text-cream [touch-action:manipulation] select-none">
       {phase === 'ready' && (
         <Ready
           team={team}
@@ -299,16 +301,16 @@ export default function CardApp() {
       {phase === 'turn' && (
         <div className="flex flex-1 flex-col px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(0.75rem,env(safe-area-inset-top))]">
           <div className="flex items-center justify-between gap-3">
-            <span className="truncate text-sm font-semibold" style={{ color: tone }}>
+            <span className="truncate text-sm font-semibold" style={{ color: deep(tone) }}>
               {NAMES[team]}
             </span>
             <span className="text-sm tabular-nums text-sand">
               Got {got}
-              {buzzed > 0 && <span className="text-bad"> · Buzz {buzzed}</span>}
+              {buzzed > 0 && <span className="text-bad">, buzz {buzzed}</span>}
             </span>
           </div>
           <div className="mt-2 flex items-center gap-3">
-            <div className={cn('font-display text-5xl font-bold tabular-nums leading-none', secs <= 5 && 'text-bad')}>
+            <div className={cn('font-display text-5xl font-semibold tabular-nums leading-none', secs <= 5 && 'text-bad')}>
               {Math.floor(secs / 60)}:{String(secs % 60).padStart(2, '0')}
             </div>
             <div className="h-2 flex-1 overflow-hidden rounded-full bg-raised">
@@ -327,17 +329,17 @@ export default function CardApp() {
                 animate={{ opacity: 1, x: 0, rotate: 0 }}
                 exit={{ opacity: 0, x: flash === 'skip' ? 0 : -60, y: flash === 'skip' ? 40 : 0, rotate: -3 }}
                 transition={{ duration: 0.22, ease }}
-                className="w-full max-w-md overflow-hidden rounded-[28px] bg-cream text-night shadow-[0_20px_60px_rgba(0,0,0,0.5)]"
+                className="w-full max-w-md overflow-hidden rounded-[28px] sheet text-cream shadow-lift"
               >
                 <div className="px-6 pb-6 pt-7 text-center" style={{ background: tone }}>
-                  <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-night/60">Say this</div>
-                  <div className="mt-1 font-display text-[clamp(2rem,9vw,3.4rem)] font-bold leading-[1.02] tracking-[-0.02em]">{card.word}</div>
+                  <div className="text-[13px] font-semibold text-cream/70">Say this</div>
+                  <div className="mt-1 font-display text-[clamp(2rem,9vw,3.4rem)] font-semibold leading-[1.02] tracking-[-0.02em]">{card.word}</div>
                 </div>
                 <div className="px-6 pb-7 pt-5">
-                  <div className="mb-3 text-center text-[11px] font-bold uppercase tracking-[0.18em] text-night/50">Don’t say</div>
+                  <div className="mb-3 text-center text-[13px] font-semibold text-dust">Don’t say</div>
                   <ul className="grid gap-2">
                     {card.taboo.map((w) => (
-                      <li key={w} className="rounded-[14px] bg-night/[0.06] py-2.5 text-center font-display text-[clamp(1.25rem,5.5vw,1.75rem)] font-semibold">
+                      <li key={w} className="rounded-[14px] stock py-2.5 text-center font-display text-[clamp(1.25rem,5.5vw,1.75rem)] font-semibold">
                         {w}
                       </li>
                     ))}
@@ -346,8 +348,8 @@ export default function CardApp() {
               </motion.div>
             </AnimatePresence>
             {paused && (
-              <div className="absolute inset-0 flex items-center justify-center rounded-[28px] bg-night/85 backdrop-blur-sm">
-                <button onClick={togglePause} className="press flex items-center gap-2 rounded-full bg-cream px-6 py-3 font-semibold text-night">
+              <div className="absolute inset-0 flex items-center justify-center rounded-[28px] bg-night/90 backdrop-blur-sm">
+                <button onClick={togglePause} className="press flex items-center gap-2 rounded-full stock px-6 py-3 font-semibold text-cream">
                   <Play className="size-5" /> Resume
                 </button>
               </div>
@@ -358,7 +360,7 @@ export default function CardApp() {
             <button
               onClick={() => mark('buzz')}
               disabled={paused}
-              className="press flex h-20 flex-col items-center justify-center rounded-[20px] bg-bad font-display text-lg font-bold text-white disabled:opacity-40"
+              className="press flex h-20 flex-col items-center justify-center rounded-[20px] bg-bad font-display text-lg font-semibold text-white shadow-[inset_0_-4px_0_oklch(42%_0.17_25)] disabled:opacity-40"
             >
               <X className="size-6" /> Buzz −1
             </button>
@@ -373,7 +375,7 @@ export default function CardApp() {
             <button
               onClick={() => mark('got')}
               disabled={paused}
-              className="press flex h-20 flex-col items-center justify-center rounded-[20px] bg-ok font-display text-lg font-bold text-night disabled:opacity-40"
+              className="press flex h-20 flex-col items-center justify-center rounded-[20px] bg-ok font-display text-lg font-semibold text-white shadow-[inset_0_-4px_0_oklch(40%_0.13_150)] disabled:opacity-40"
             >
               <Check className="size-6" /> Got it +1
             </button>
@@ -407,7 +409,7 @@ function Ready({
   return (
     <div className="flex flex-1 flex-col px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-[max(1.25rem,env(safe-area-inset-top))]">
       <div className="text-sm text-dust">Thanksgiving Trailer</div>
-      <h1 className="font-display text-4xl font-bold tracking-[-0.03em]">Desi Chaat</h1>
+      <h1 className="font-display text-4xl font-semibold tracking-[-0.03em]">Desi Chaat</h1>
       <p className="mt-2 text-[15px] leading-snug text-sand">
         Describe the big word without saying it or the four words under it. Someone from the other team watches the screen.
       </p>
@@ -420,14 +422,14 @@ function Ready({
           <button
             key={t}
             onClick={() => setTeam(t)}
-            className={cn('press flex items-center justify-between rounded-[18px] border-2 px-5 py-4 text-left', team === t ? 'bg-raised' : 'border-line')}
-            style={team === t ? { borderColor: COLORS[t] } : undefined}
+            className={cn('press flex items-center justify-between rounded-[18px] px-5 py-4 text-left', team === t ? 'sheet' : 'stock opacity-80')}
+            style={team === t ? { boxShadow: `inset 0 0 0 3px ${COLORS[t]}, var(--shadow-paper)` } : undefined}
           >
             <span className="flex items-center gap-3">
-              <span className="size-3.5 rounded-full" style={{ background: COLORS[t] }} />
+              <span className="size-4 rounded-[5px]" style={{ background: COLORS[t] }} />
               <span className="font-display text-xl font-semibold">{NAMES[t]}</span>
             </span>
-            <span className="font-display text-2xl font-bold tabular-nums text-sand">{totals[t]}</span>
+            <span className="font-display text-2xl font-semibold tabular-nums text-cream">{totals[t]}</span>
           </button>
         ))}
       </div>
@@ -435,14 +437,14 @@ function Ready({
       <div className="flex-1" />
       <button
         onClick={onStart}
-        className="press mt-6 flex h-16 items-center justify-center gap-2 rounded-[20px] font-display text-xl font-bold text-night"
+        className="press mt-6 flex h-16 items-center justify-center gap-2 rounded-[20px] font-display text-xl font-semibold text-cream shadow-[inset_0_-4px_0_oklch(20%_0.014_255/0.18)]"
         style={{ background: COLORS[team] }}
       >
         <Play className="size-6" /> Start {TURN}-second turn
       </button>
       <div className="mt-3 flex items-center justify-between text-xs text-dust">
         <span>
-          {SKIPS < 0 ? 'Unlimited skips' : `${SKIPS} skips per turn`} · +1 got it · −1 buzz
+          {SKIPS < 0 ? 'Unlimited skips' : `${SKIPS} skips per turn`}, +1 got it, −1 buzz
         </span>
         <button onClick={onReset} className="press flex items-center gap-1 px-1 py-1">
           <RotateCcw className="size-3.5" /> Reset
@@ -473,11 +475,11 @@ function Done({
   const label: Record<Outcome, string> = { got: '+1', buzz: '−1', skip: 'skip' }
   return (
     <div className="flex flex-1 flex-col px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-[max(1.25rem,env(safe-area-inset-top))]">
-      <div className="text-sm font-semibold" style={{ color: COLORS[team] }}>
-        Time’s up · {NAMES[team]}
+      <div className="text-sm font-semibold" style={{ color: deep(COLORS[team]) }}>
+        Time’s up, {NAMES[team]}
       </div>
       <div className="mt-1 flex items-end gap-3">
-        <div className="font-display text-7xl font-bold leading-none tabular-nums">
+        <div className="font-display text-7xl font-semibold leading-none tabular-nums">
           {score > 0 ? `+${score}` : score}
         </div>
         <div className="pb-2 text-sand">points this turn</div>
@@ -492,7 +494,7 @@ function Done({
         )}
       </p>
 
-      <div className="mt-5 text-xs font-medium text-dust">Cards this turn · tap to fix a mistake</div>
+      <div className="mt-5 text-xs font-medium text-dust">Cards this turn. Tap one to fix a mistake.</div>
       <ul className="mt-2 grid max-h-[40dvh] gap-1.5 overflow-y-auto">
         {results.map((r, i) => (
           <li key={i}>
@@ -516,8 +518,8 @@ function Done({
       </ul>
 
       <div className="flex-1" />
-      <button onClick={onBank} disabled={banking} className="press mt-6 h-16 rounded-[20px] bg-cream font-display text-xl font-bold text-night disabled:opacity-60">
-        {banking ? 'Sending…' : `Done · pass to ${NAMES[team === 'A' ? 'B' : 'A']}`}
+      <button onClick={onBank} disabled={banking} className="press mt-6 h-16 rounded-[20px] pear font-display text-xl font-semibold text-cream shadow-[inset_0_-4px_0_var(--color-pear-deep)] disabled:opacity-60">
+        {banking ? 'Sending…' : `Done, pass to ${NAMES[team === 'A' ? 'B' : 'A']}`}
       </button>
     </div>
   )

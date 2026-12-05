@@ -16,7 +16,7 @@ function Header({ index, right }: { index: number; right?: React.ReactNode }) {
     <div className="flex items-end justify-between gap-8">
       <div>
         <div className="text-[1.3rem] text-dust">Game {def.number}</div>
-        <h2 className="font-display text-[3.6rem] font-bold leading-none tracking-[-0.03em]">{def.title}</h2>
+        <h2 className="font-display text-[3.6rem] font-semibold leading-none tracking-[-0.03em]">{def.title}</h2>
       </div>
       {right}
     </div>
@@ -37,13 +37,13 @@ export function TunePlay({ index }: { index: number }) {
         index={index}
         right={
           <div className="text-right">
-            <div className="font-display text-[2rem] font-bold">
+            <div className="font-display text-[2rem] font-semibold">
               Round {d.round + 1}
               <span className="ml-3 text-[1.5rem] font-normal text-sand">{ROUND_NAMES[d.round]}</span>
             </div>
             <div className="text-[1.3rem] text-dust">
               Song {d.pos + 1} of {list.length}
-              {swap && ' · double points'}
+              {swap && ', double points'}
             </div>
           </div>
         }
@@ -61,7 +61,7 @@ export function TunePlay({ index }: { index: number }) {
             >
               <Vinyl spinning />
               <div className="max-w-[60rem]">
-                <div className="mt-2 font-display text-[7rem] font-bold leading-[0.95] tracking-[-0.04em]">{song.title}</div>
+                <div className="mt-2 font-display text-[7rem] font-semibold leading-[0.95] tracking-[-0.04em]">{song.title}</div>
                 <div className="mt-4 text-[2.6rem] text-sand">{song.artist}</div>
               </div>
             </motion.div>
@@ -74,7 +74,7 @@ export function TunePlay({ index }: { index: number }) {
               exit={{ opacity: 0 }}
             >
               <Equalizer active={playing} />
-              <div className="font-display text-[5rem] font-bold tracking-[-0.03em]">
+              <div className="font-display text-[5rem] font-semibold tracking-[-0.03em]">
                 {playing ? 'Buzz in!' : `Song ${d.pos + 1}`}
               </div>
               {swap && song && (
@@ -84,7 +84,7 @@ export function TunePlay({ index }: { index: number }) {
               )}
               {!swap && (
                 <div className="flex items-center gap-3 text-[1.8rem] text-sand">
-                  <Music2 className="size-8" /> Title is 1 point · artist or film is a bonus point
+                  <Music2 className="size-8" /> Title is 1 point, artist or film is a bonus point
                 </div>
               )}
             </motion.div>
@@ -127,14 +127,14 @@ function Vinyl({ spinning }: { spinning: boolean }) {
       className="relative size-[22rem] shrink-0 rounded-full"
       style={{
         background:
-          'repeating-radial-gradient(circle, #1b1712 0 6px, #241f18 6px 8px)',
-        boxShadow: '0 30px 80px -30px rgb(0 0 0 / 0.8)',
+          'repeating-radial-gradient(circle, oklch(22% 0.014 255) 0 6px, oklch(28% 0.014 255) 6px 8px)',
+        boxShadow: 'var(--shadow-lift)',
       }}
       animate={spinning ? { rotate: 360 } : { rotate: 0 }}
       transition={spinning ? { duration: 3, repeat: Infinity, ease: 'linear' } : undefined}
     >
-      <div className="absolute inset-[34%] rounded-full bg-warn" />
-      <div className="absolute inset-[47%] rounded-full bg-night" />
+      <div className="absolute inset-[34%] rounded-full bg-pear" />
+      <div className="absolute inset-[47%] rounded-full bg-paper" />
       <div className="absolute left-[30%] top-[14%] h-[10%] w-[4%] rotate-45 rounded-full bg-white/10" />
     </motion.div>
   )
@@ -161,12 +161,12 @@ export function PictionaryPlay({ index }: { index: number }) {
         right={
           <div className="flex items-center gap-5">
             <span
-              className="rounded-full px-6 py-2 font-display text-[1.8rem] font-bold"
-              style={{ background: `${team.hex}26`, color: team.hex, boxShadow: `inset 0 0 0 2px ${team.hex}66` }}
+              className="rounded-full px-6 py-2 font-display text-[1.8rem] font-semibold"
+              style={{ background: `${team.hex}26`, color: team.textHex, boxShadow: `inset 0 0 0 2px ${team.hex}66` }}
             >
               {team.name} drawing
             </span>
-            <span className="font-display text-[2rem] font-bold">
+            <span className="font-display text-[2rem] font-semibold">
               Turn {Math.min(turns[up] + 1, rounds)} <span className="text-dust">of {rounds}</span>
             </span>
           </div>
@@ -185,7 +185,7 @@ export function PictionaryPlay({ index }: { index: number }) {
           )}
           {drawers.length > 0 && (
             <div className="flex flex-col items-center gap-2">
-              <div className="flex items-center gap-3 text-[1.6rem] font-semibold" style={{ color: team.hex }}>
+              <div className="flex items-center gap-3 text-[1.6rem] font-semibold" style={{ color: team.textHex }}>
                 <Pencil className="size-7" /> Drawing now
               </div>
               <AnimatePresence mode="wait">
@@ -195,7 +195,7 @@ export function PictionaryPlay({ index }: { index: number }) {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -8 }}
                   transition={{ duration: 0.25, ease }}
-                  className="font-display text-[4.4rem] font-bold leading-none tracking-[-0.03em]"
+                  className="font-display text-[4.4rem] font-semibold leading-none tracking-[-0.03em]"
                 >
                   {drawers[0]}
                 </motion.div>
@@ -212,7 +212,7 @@ export function PictionaryPlay({ index }: { index: number }) {
               )}
             </div>
           )}
-          <div className="font-display text-[2.6rem] font-bold">
+          <div className="font-display text-[2.6rem] font-semibold">
             <NumberTicker value={now} className="tabular-nums" /> <span className="text-sand">guessed this turn</span>
           </div>
         </div>
@@ -227,7 +227,7 @@ export function PictionaryPlay({ index }: { index: number }) {
                 exit={{ opacity: 0, y: -8 }}
                 transition={{ duration: 0.3, ease }}
               >
-                <div className="font-display text-[6rem] font-bold leading-none tracking-[-0.04em]">{last.word}</div>
+                <div className="font-display text-[6rem] font-semibold leading-none tracking-[-0.04em]">{last.word}</div>
                 <TeamPill t={last.team as TeamId} className="mt-5 text-[1.8rem]" />
                 {last.steal && <div className="mt-3 text-[1.6rem] font-semibold text-sand">Stolen!</div>}
               </motion.div>
@@ -259,12 +259,12 @@ export function B2BPlay({ index }: { index: number }) {
         right={
           <div className="flex items-center gap-5">
             <span
-              className="rounded-full px-6 py-2 font-display text-[1.8rem] font-bold"
-              style={{ background: `${up.hex}26`, color: up.hex, boxShadow: `inset 0 0 0 2px ${up.hex}66` }}
+              className="rounded-full px-6 py-2 font-display text-[1.8rem] font-semibold"
+              style={{ background: `${up.hex}26`, color: up.textHex, boxShadow: `inset 0 0 0 2px ${up.hex}66` }}
             >
               {up.name} drawing
             </span>
-            <span className="font-display text-[2rem] font-bold">
+            <span className="font-display text-[2rem] font-semibold">
               Round {d.round + 1} <span className="text-dust">of {d.rounds}</span>
             </span>
           </div>
@@ -274,7 +274,7 @@ export function B2BPlay({ index }: { index: number }) {
         <AnimatePresence mode="wait">
           <motion.div
             key={`${d.round}-${turn}-${pic}`}
-            className="flex h-full min-h-0 items-center justify-center rounded-[1.6rem] border border-line bg-panel/70 p-8"
+            className="flex h-full min-h-0 items-center justify-center rounded-[1.6rem] sheet-sm p-8"
             initial={{ opacity: 0, scale: 0.98 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0 }}
@@ -305,8 +305,8 @@ function B2BScore({ t, round, scores, active = true }: { t: TeamId; round: numbe
   const v = scores[round]
   const total = scores.reduce<number>((a, x) => a + (x ?? 0), 0)
   return (
-    <div className={cn('flex items-center justify-between rounded-[1.2rem] border border-line bg-panel/70 px-8 py-5 transition-opacity', !active && 'opacity-55')}>
-      <span className="font-display text-[2rem] font-semibold" style={{ color: team.hex }}>
+    <div className={cn('flex items-center justify-between rounded-[1.2rem] sheet-sm px-8 py-5 transition-opacity', !active && 'opacity-55')}>
+      <span className="font-display text-[2rem] font-semibold" style={{ color: team.textHex }}>
         {team.name}
       </span>
       <span className="flex items-baseline gap-6">
@@ -315,13 +315,13 @@ function B2BScore({ t, round, scores, active = true }: { t: TeamId; round: numbe
             <motion.span
               key={n}
               className={cn('size-5 rounded-full')}
-              animate={{ background: v != null && n <= v ? team.hex : 'rgba(246,239,227,0.12)' }}
+              animate={{ background: v != null && n <= v ? team.hex : 'oklch(20% 0.014 255 / 0.1)' }}
               transition={{ duration: 0.25, delay: n * 0.05 }}
             />
           ))}
         </span>
         <span className="text-[1.4rem] text-sand">
-          total <NumberTicker value={total} className="font-display text-[2.4rem] font-bold text-cream" />
+          total <NumberTicker value={total} className="font-display text-[2.4rem] font-semibold text-cream" />
         </span>
       </span>
     </div>

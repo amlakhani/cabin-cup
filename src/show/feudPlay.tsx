@@ -4,7 +4,7 @@ import { GAMES } from '@/lib/games'
 import { useStore, type FeudData } from '@/lib/store'
 import { useTeam } from '@/lib/hooks'
 import { NumberTicker } from '@/components/fx/number-ticker'
-import { cn } from '@/lib/utils'
+import { cn, teamCard } from '@/lib/utils'
 import { boardOrder, feudBank, feudPhase, otherTeam } from '@/host/feud'
 import { ScoreColumns, ease } from './parts'
 
@@ -31,16 +31,16 @@ export function FeudPlay({ index }: { index: number }) {
       <div className="flex items-end justify-between gap-8">
         <div>
           <div className="text-[1.3rem] text-dust">Game {def.number}</div>
-          <h2 className="font-display text-[3.6rem] font-bold leading-none tracking-[-0.03em]">{def.title}</h2>
+          <h2 className="font-display text-[3.6rem] font-semibold leading-none tracking-[-0.03em]">{def.title}</h2>
         </div>
         {q && (
           <div className="flex items-center gap-4">
             {q.mult > 1 && (
-              <span className="rounded-full bg-[#F5C143] px-5 py-2 font-display text-[1.6rem] font-bold text-night">
+              <span className="rounded-full pear px-5 py-2 font-display text-[1.6rem] font-semibold text-cream">
                 {q.mult === 2 ? 'Double points' : 'Triple points'}
               </span>
             )}
-            <span className="font-display text-[2rem] font-bold">
+            <span className="font-display text-[2rem] font-semibold">
               Question {d.cursor + 1} <span className="text-dust">of {d.questions.length}</span>
             </span>
           </div>
@@ -70,7 +70,7 @@ export function FeudPlay({ index }: { index: number }) {
 
       <div className="grid min-h-0 flex-1 grid-cols-[1fr_17rem] gap-8">
         <div
-          className="grid grid-flow-col gap-3 rounded-[1.6rem] border border-line bg-panel/70 p-4"
+          className="grid grid-flow-col gap-3 rounded-[1.6rem] sheet-sm p-4"
           style={{ gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))` }}
         >
           {slots.map((a, i) => (
@@ -79,17 +79,17 @@ export function FeudPlay({ index }: { index: number }) {
         </div>
 
         <div className="flex flex-col gap-5">
-          <div className="rounded-[1.4rem] border border-line bg-panel/70 px-6 py-5 text-center">
+          <div className="rounded-[1.4rem] sheet-sm px-6 py-5 text-center">
             <div className="text-[1.3rem] text-dust">{award ? 'Won' : 'On the board'}</div>
-            <NumberTicker value={award ? award.points : bank} className="font-display text-[4.6rem] font-bold leading-none" />
+            <NumberTicker value={award ? award.points : bank} className="font-display text-[4.6rem] font-semibold leading-none" />
           </div>
           <div className="flex justify-center gap-3" aria-label={`${d.strikes} strikes`}>
             {[1, 2, 3].map((n) => (
               <span
                 key={n}
                 className={cn(
-                  'flex size-[4.4rem] items-center justify-center rounded-[1rem] border-2 font-display text-[3rem] font-bold leading-none',
-                  n <= d.strikes ? 'border-bad bg-bad/15 text-bad' : 'border-line text-cream/10',
+                  'flex size-[4.4rem] items-center justify-center rounded-[1rem] border-2 font-display text-[3rem] font-semibold leading-none',
+                  n <= d.strikes ? 'border-bad bg-bad/10 text-bad' : 'border-line-strong text-cream/20',
                 )}
               >
                 ✕
@@ -118,7 +118,7 @@ export function FeudPlay({ index }: { index: number }) {
                 initial={{ scale: 0.6, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 transition={{ duration: 0.2, ease, delay: i * 0.06 }}
-                className="flex size-[16rem] items-center justify-center rounded-[2.4rem] border-[0.6rem] border-bad bg-night/90 font-display text-[13rem] font-black leading-none text-bad shadow-[0_0_6rem_rgba(0,0,0,0.6)]"
+                className="flex size-[16rem] items-center justify-center rounded-[2.4rem] border-[0.6rem] border-bad bg-panel font-display text-[13rem] font-semibold leading-none text-bad shadow-lift"
               >
                 ✕
               </motion.span>
@@ -145,7 +145,7 @@ function useFlash(flash: FeudData['flash']) {
 }
 
 function Tile({ n, text, points, on, empty }: { n: number; text?: string; points?: number; on: boolean; empty: boolean }) {
-  if (empty) return <div className="rounded-[1rem] bg-ink/60" />
+  if (empty) return <div className="rounded-[1rem] bg-raised/70" />
   return (
     <div className="relative min-h-0 [perspective:60rem]">
       <AnimatePresence initial={false} mode="wait">
@@ -156,10 +156,10 @@ function Tile({ n, text, points, on, empty }: { n: number; text?: string; points
             animate={{ rotateX: 0 }}
             exit={{ rotateX: 90 }}
             transition={{ duration: 0.22, ease }}
-            className="absolute inset-0 flex items-center gap-4 rounded-[1rem] bg-cream px-6 text-night"
+            className="absolute inset-0 flex items-center gap-4 rounded-[1rem] pear px-6 text-cream shadow-[inset_0_-4px_0_var(--color-pear-deep)]"
           >
-            <span className="min-w-0 flex-1 truncate font-display text-[2.3rem] font-bold uppercase tracking-[-0.01em]">{text}</span>
-            <span className="flex h-[70%] min-w-[4.6rem] items-center justify-center rounded-[0.7rem] bg-night px-3 font-display text-[2.3rem] font-bold text-cream">
+            <span className="min-w-0 flex-1 truncate font-display text-[2.3rem] font-semibold uppercase tracking-[-0.01em]">{text}</span>
+            <span className="flex h-[70%] min-w-[4.6rem] items-center justify-center rounded-[0.7rem] bg-night px-3 font-display text-[2.3rem] font-semibold text-cream">
               {points}
             </span>
           </motion.div>
@@ -170,9 +170,9 @@ function Tile({ n, text, points, on, empty }: { n: number; text?: string; points
             animate={{ rotateX: 0 }}
             exit={{ rotateX: -90 }}
             transition={{ duration: 0.22, ease }}
-            className="absolute inset-0 flex items-center justify-center rounded-[1rem] border border-line-strong bg-raised"
+            className="absolute inset-0 flex items-center justify-center rounded-[1rem] stock-lg"
           >
-            <span className="flex size-[3.4rem] items-center justify-center rounded-full bg-[#F5C143] font-display text-[1.9rem] font-bold text-night">
+            <span className="flex size-[3.4rem] items-center justify-center rounded-full pear font-display text-[1.9rem] font-semibold text-cream shadow-[inset_0_-3px_0_var(--color-pear-deep)]">
               {n}
             </span>
           </motion.div>
@@ -196,22 +196,26 @@ function Status({
   const playing = useTeam(control ?? 'A')
   const stealer = useTeam(control ? otherTeam(control) : 'B')
   const winner = useTeam(awardTeam ?? 'A')
-  let tone = '#f6efe3'
+  let tone = 'var(--color-cream)'
+  let fill = 'var(--color-pear)'
   let top = ''
   let main = ''
   if (phase === 'faceoff') {
     top = 'Face-off'
     main = 'Higher answer wins the board'
   } else if (phase === 'play') {
-    tone = playing.hex
+    tone = playing.textHex
+    fill = playing.hex
     top = 'Playing'
     main = playing.name
   } else if (phase === 'steal') {
-    tone = stealer.hex
+    tone = stealer.textHex
+    fill = stealer.hex
     top = 'Steal!'
     main = `${stealer.name}, one guess`
   } else if (awardTeam) {
-    tone = winner.hex
+    tone = winner.textHex
+    fill = winner.hex
     top = `+${awardPts} points`
     main = winner.name
   } else {
@@ -227,12 +231,12 @@ function Status({
         exit={{ opacity: 0 }}
         transition={{ duration: 0.25, ease }}
         className="rounded-[1.4rem] border px-6 py-5"
-        style={{ borderColor: `${tone}55`, background: `linear-gradient(180deg, ${tone}22, ${tone}06)` }}
+        style={teamCard(fill)}
       >
         <div className="text-[1.4rem] font-semibold" style={{ color: tone }}>
           {top}
         </div>
-        <div className="mt-1 font-display text-[2.1rem] font-bold leading-[1.1] tracking-[-0.02em]">{main}</div>
+        <div className="mt-1 font-display text-[2.1rem] font-semibold leading-[1.1] tracking-[-0.02em]">{main}</div>
       </motion.div>
     </AnimatePresence>
   )

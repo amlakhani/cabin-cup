@@ -96,9 +96,9 @@ export default function ShowApp() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={toggleFullscreen}
-            className="press absolute bottom-6 right-6 z-50 flex items-center gap-3 rounded-full border border-line bg-panel/90 px-5 py-3 text-[1.1rem] text-sand backdrop-blur"
+            className="press absolute bottom-6 right-6 z-50 flex items-center gap-3 rounded-full sheet-sm px-5 py-3 text-[1.1rem] text-sand backdrop-blur"
           >
-            <Maximize className="size-5" /> Click to enable sound · F for fullscreen
+            <Maximize className="size-5" /> Click to enable sound. Press F for fullscreen.
           </motion.button>
         )}
       </AnimatePresence>
