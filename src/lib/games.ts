@@ -87,7 +87,7 @@ const CABIN_GAMES: GameDef[] = [
       'The answers come up and each team’s count goes on the scoreboard. Three boards, each harder than the last.',
     ],
     rules: ['No writing while the board is up.', 'Obvious misspellings are fine.', 'Each correct item counts once per team.', 'All three boards add up to the final score.'],
-    format: 'Three boards · study 30 / 45 / 60 s · recall 60 s',
+    format: 'Three boards · study 30 s, 45 s, 60 s · recall 60 s',
     tiebreak: 'The host asks tied teams about an item’s category or location.',
     timer: 60,
     unit: 'items',

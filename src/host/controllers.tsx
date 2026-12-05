@@ -17,7 +17,7 @@ import {
   type MemoryData,
   type RelayData,
   type TTTData,
-  type TotalsData, teamName, memoryTally } from '@/lib/store'
+  type TotalsData, type StudySecs, teamName, memoryTally, BOARD_STUDY } from '@/lib/store'
 import { updateGame, setView, finalPlacement } from '@/lib/actions'
 import { DUELS_PER_HEAT, heatDuels, heatWaves, seriesWins } from '@/lib/scoring'
 import { useTimerRemaining } from '@/lib/hooks'
@@ -229,13 +229,18 @@ export function MemoryController({ index }: { index: number }) {
   const tally = memoryTally(d)
   return (
     <>
-      <Section title="Board" hint="Play all three boards in order. Pick a study window before you start each one.">
+      <Section title="Board" hint="Play all three boards in order. Study time starts at 30, 45 and 60 seconds; change it before you show a board.">
         <div className="grid grid-cols-3 gap-3">
           {BOARDS.map((b, i) => (
             <button
               key={b.id}
               disabled={d.stage !== 'setup'}
-              onClick={() => set((x) => void (x.board = i as 0 | 1 | 2))}
+              onClick={() =>
+                set((x) => {
+                  x.board = i as 0 | 1 | 2
+                  x.study = BOARD_STUDY[i]
+                })
+              }
               className={cn(
                 'press overflow-hidden rounded-[12px] border text-left disabled:opacity-50',
                 d.board === i ? 'border-transparent shadow-[0_0_0_3px_var(--color-pear-deep)]' : 'border-line hover:border-line-strong',
@@ -259,7 +264,7 @@ export function MemoryController({ index }: { index: number }) {
           <Segmented
             value={d.study}
             onChange={(v) => d.stage === 'setup' && set((x) => void (x.study = v))}
-            options={[30, 45, 60].map((n) => ({ label: `${n}s`, value: n as 30 | 45 | 60 }))}
+            options={([30, 45, 60, 75, 90] as StudySecs[]).map((n) => ({ label: `${n}s`, value: n }))}
           />
         </div>
       </Section>
@@ -365,6 +370,7 @@ export function MemoryController({ index }: { index: number }) {
             onClick={() => {
               set((x) => {
                 x.board = (x.board + 1) as 0 | 1 | 2
+                x.study = BOARD_STUDY[x.board]
                 x.stage = 'setup'
               })
               clearTimer()

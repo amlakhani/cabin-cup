@@ -125,9 +125,12 @@ export interface HeatsData {
   /** changes when the host re-shuffles the player pairings */
   seed?: number
 }
+export type StudySecs = 30 | 45 | 60 | 75 | 90
+/** Default study time for each Memorize board: Warm-up 30 s, Tricky 45 s, Brutal 60 s. */
+export const BOARD_STUDY: StudySecs[] = [30, 45, 60]
 export interface MemoryData {
   board: 0 | 1 | 2
-  study: 30 | 45 | 60
+  study: StudySecs
   stage: 'setup' | 'study' | 'write' | 'reveal'
   /** running total across the boards (kept in step with boardScores) */
   scores: Partial<Record<TeamId, number>>
@@ -531,7 +534,7 @@ function initialData(kind: string): GameData {
         seed: Math.floor(Math.random() * 1e9),
       }
     case 'memory-board':
-      return { board: 0, study: 45, stage: 'setup', scores: {}, boardScores: [{}, {}, {}] }
+      return { board: 0, study: BOARD_STUDY[0], stage: 'setup', scores: {}, boardScores: [{}, {}, {}] }
     case 'tictactoe':
       return {
         series: [
