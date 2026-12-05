@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Check, X, Megaphone, RotateCcw, Shuffle, SkipForward, Undo2, Eye, PencilLine, Play, Square } from 'lucide-react'
+import { Check, RotateCcw, Shuffle, SkipForward, Undo2, Eye, PencilLine, Play, Square } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/input'
 import { Dialog, DialogContent, DialogTrigger, DialogClose } from '@/components/ui/dialog'
@@ -61,8 +61,6 @@ export function TotalsController({ index }: { index: number }) {
 }
 
 /* ============ 2: heats ============ */
-const CALLS = ['Head', 'Shoulders', 'Knees', 'Toes', 'Nose', 'Ears']
-
 export function HeatsController({ index }: { index: number }) {
   const d = useStore((s) => s.games[index].data as HeatsData)
   const teams = useStore((s) => s.teams)
@@ -70,11 +68,12 @@ export function HeatsController({ index }: { index: number }) {
   const heat = d.heats[d.active]
   const judge = TEAM_IDS.find((t) => t !== heat.a && t !== heat.b)!
   const duels = heat.total ?? heatDuels({ teams }, heat.a, heat.b)
-  const waves = heatWaves({ teams, players }, heat.a, heat.b, d.cups)
+  const waves = heatWaves({ teams, players }, heat.a, heat.b, d.cups, d.seed ?? 0, d.active)
   const wave = Math.min(d.wave, waves.length - 1)
-  const call = (word: string) =>
+  const reshuffle = () =>
     updateGame<HeatsData>(index, (x) => {
-      x.call = { word, id: Date.now() }
+      x.seed = Math.floor(Math.random() * 1e9)
+      x.wave = 0
     })
   return (
     <>
@@ -108,17 +107,17 @@ export function HeatsController({ index }: { index: number }) {
                 })
               }
               className={cn(
-                'press rounded-[12px] border px-3 py-3 text-left',
-                d.active === i ? 'border-cream/60 bg-raised' : 'border-line bg-ink hover:border-line-strong',
+                'press min-w-0 rounded-[12px] border px-3 py-3 text-left',
+                d.active === i ? 'border-transparent sheet shadow-[inset_0_0_0_2.5px_var(--color-pear-deep),var(--shadow-paper-sm)]' : 'border-transparent bg-ink hover:bg-raised',
               )}
             >
               <div className="text-xs text-dust">Matchup {i + 1}</div>
               <div className="mt-1 grid gap-0.5 text-sm font-medium">
-                <span className="flex items-center gap-1.5 truncate">
-                  <TeamDot t={h.a} /> {teamName(teams, h.a)}
+                <span className="flex min-w-0 items-start gap-1.5 leading-tight">
+                  <TeamDot t={h.a} className="mt-1" /> <span className="min-w-0 break-words">{teamName(teams, h.a)}</span>
                 </span>
-                <span className="flex items-center gap-1.5 truncate">
-                  <TeamDot t={h.b} /> {teamName(teams, h.b)}
+                <span className="flex min-w-0 items-start gap-1.5 leading-tight">
+                  <TeamDot t={h.b} className="mt-1" /> <span className="min-w-0 break-words">{teamName(teams, h.b)}</span>
                 </span>
               </div>
               <div className="mt-1.5 text-xs tabular-nums text-sand">
@@ -133,11 +132,15 @@ export function HeatsController({ index }: { index: number }) {
         title={`Wave ${wave + 1} of ${waves.length}`}
         hint={
           <>
-            {duels} duels, {d.cups} at a time. <TeamName t={judge} className="text-sand" /> judges. Only you see the pairings.
+            {duels} duels, {d.cups} at a time. <TeamName t={judge} className="text-sand" /> judges. Pairings are random; if a
+            team is short, players who already went go again. Only you see them. Call the body parts out loud.
           </>
         }
         action={
-          <div className="flex gap-1">
+          <div className="flex flex-wrap justify-end gap-1">
+            <Button size="sm" variant="ghost" onClick={reshuffle}>
+              <Shuffle /> Re-shuffle
+            </Button>
             {waves.map((_, w) => (
               <Button
                 key={w}
@@ -168,22 +171,6 @@ export function HeatsController({ index }: { index: number }) {
             </li>
           ))}
         </ol>
-      </Section>
-
-      <Section title="Caller" hint="Tap to flash a call on the TV.">
-        <div className="flex flex-wrap gap-2">
-          {CALLS.map((w) => (
-            <Button key={w} size="lg" onClick={() => call(w)}>
-              {w}
-            </Button>
-          ))}
-          <Button size="lg" variant="primary" onClick={() => call('CUP!')}>
-            <Megaphone /> CUP!
-          </Button>
-          <Button size="lg" variant="ghost" onClick={() => call(CALLS[Math.floor(Math.random() * 4)])}>
-            <Shuffle /> Random
-          </Button>
-        </div>
       </Section>
 
       <Section
@@ -388,18 +375,25 @@ export function TTTController({ index }: { index: number }) {
                 key={i}
                 onClick={() => updateGame<TTTData>(index, (y) => void (y.active = i))}
                 className={cn(
-                  'press rounded-[12px] border px-3 py-3 text-left',
-                  d.active === i ? 'border-cream/60 bg-raised' : 'border-line bg-ink hover:border-line-strong',
+                  'press min-w-0 rounded-[12px] border px-3 py-3 text-left',
+                  d.active === i ? 'border-transparent sheet shadow-[inset_0_0_0_2.5px_var(--color-pear-deep),var(--shadow-paper-sm)]' : 'border-transparent bg-ink hover:bg-raised',
                 )}
               >
                 <div className="text-xs text-dust">Match {i + 1}</div>
-                <div className="mt-1 flex items-center gap-1.5 text-sm font-medium">
-                  <TeamDot t={x.a} /> {teamName(teams, x.a)} <span className="text-dust">vs</span> <TeamDot t={x.b} />{' '}
-                  {teamName(teams, x.b)}
+                <div className="mt-1.5 grid gap-1 text-sm font-medium leading-tight">
+                  <span className="flex min-w-0 items-start gap-1.5">
+                    <TeamDot t={x.a} className="mt-1" />
+                    <span className="min-w-0 break-words">{teamName(teams, x.a)}</span>
+                    <span className="ml-auto pl-1 font-display tabular-nums">{ww.a}</span>
+                  </span>
+                  <span className="flex min-w-0 items-start gap-1.5">
+                    <TeamDot t={x.b} className="mt-1" />
+                    <span className="min-w-0 break-words">{teamName(teams, x.b)}</span>
+                    <span className="ml-auto pl-1 font-display tabular-nums">{ww.b}</span>
+                  </span>
                 </div>
-                <div className="mt-1.5 text-xs tabular-nums text-sand">
-                  {ww.a} – {ww.b}
-                  {ww.winner && ` · ${teamName(teams, ww.winner === 'a' ? x.a : x.b)} win`}
+                <div className="mt-1.5 text-xs text-sand">
+                  {ww.winner ? `${teamName(teams, ww.winner === 'a' ? x.a : x.b)} win` : ww.a + ww.b ? 'In progress' : 'Not started'}
                 </div>
               </button>
             )
@@ -696,31 +690,9 @@ export function RelayController({ index }: { index: number }) {
 /* ============ 7: match the pictures (physical cards) ============ */
 export function MatchController({ index }: { index: number }) {
   const d = useStore((s) => s.games[index].data as MatchData)
-  const teams = useStore((s) => s.teams)
-  const current = d.order[d.turn % d.order.length]
   const found = TEAM_IDS.reduce((n, t) => n + d.scores[t], 0)
   const left = Math.max(0, d.pairs - found)
   const set = (fn: (x: MatchData) => void) => updateGame<MatchData>(index, fn)
-
-  const record = (hit: boolean) => {
-    set((x) => {
-      const t = x.order[x.turn % x.order.length]
-      if (hit) x.scores[t] += 1
-      x.log.push({ team: t, hit })
-      x.lastResult = { kind: hit ? 'match' : 'miss', team: t, id: Date.now() }
-      x.turn += 1
-    })
-    pulse({ kind: hit ? 'match' : 'miss', team: current, text: hit ? 'found a pair' : 'missed' })
-  }
-
-  const undo = () =>
-    set((x) => {
-      const last = x.log.pop()
-      if (!last) return
-      if (last.hit) x.scores[last.team] = Math.max(0, x.scores[last.team] - 1)
-      x.turn = Math.max(0, x.turn - 1)
-      x.lastResult = null
-    })
 
   return (
     <>
@@ -728,61 +700,32 @@ export function MatchController({ index }: { index: number }) {
         title="Card layout"
         hint="Lay the printed photos face-down. Tell the app how many pairs are on the table."
       >
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-          <div className="flex items-center gap-3">
-            <span className="text-sm text-sand">Pairs on the table</span>
-            <Stepper value={d.pairs} min={1} max={60} onChange={(v) => set((x) => void (x.pairs = v ?? 1))} />
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="text-sm text-sand">First team</span>
-            {TEAM_IDS.map((t) => (
-              <Button
-                key={t}
-                size="sm"
-                disabled={d.log.length > 0}
-                variant={d.order[0] === t ? 'primary' : 'ghost'}
-                onClick={() =>
-                  set((x) => {
-                    const i = TEAM_IDS.indexOf(t)
-                    x.order = [TEAM_IDS[i], TEAM_IDS[(i + 1) % 3], TEAM_IDS[(i + 2) % 3]]
-                    x.turn = 0
-                  })
-                }
-              >
-                <TeamDot t={t} /> {teamName(teams, t)}
-              </Button>
-            ))}
-          </div>
+        <div className="flex items-center gap-3">
+          <span className="text-sm text-sand">Pairs on the table</span>
+          <Stepper value={d.pairs} min={1} max={60} onChange={(v) => set((x) => void (x.pairs = v ?? 1))} />
         </div>
       </Section>
 
-      <Section title="Turns" hint={`${found} of ${d.pairs} pairs found · ${left} left`}>
-        <div className="mb-4 flex items-center justify-between rounded-[12px] bg-ink shadow-[inset_0_1px_3px_oklch(20%_0.014_255/0.09)] px-4 py-3">
-          <span className="text-sm text-sand">Flipping now</span>
-          <TeamName t={current} className="font-display text-xl font-semibold" />
-          <span className="text-xs text-dust">Turn {d.turn + 1}</span>
-        </div>
-        <div className="grid grid-cols-2 gap-3">
-          <Button size="xl" className="bg-ok text-night hover:bg-ok/90" disabled={left === 0} onClick={() => record(true)}>
-            <Check className="!size-5" /> Match
-          </Button>
-          <Button size="xl" disabled={left === 0} onClick={() => record(false)}>
-            <X className="!size-5" /> Miss
-          </Button>
-        </div>
-        <div className="mt-3 flex flex-wrap gap-2">
-          <Button size="sm" variant="ghost" disabled={!d.log.length} onClick={undo}>
-            <Undo2 /> Undo last turn
-          </Button>
-          <Button size="sm" variant="ghost" onClick={() => set((x) => void (x.turn += 1))}>
-            <SkipForward /> Skip turn
-          </Button>
-        </div>
-        <div className="mt-4 grid grid-cols-3 gap-2">
+      <Section
+        title="Pairs found"
+        hint={`Teams take turns flipping two cards. Count each team's pairs and enter them here. ${found} of ${d.pairs} found, ${left} left.`}
+      >
+        <div className={`grid gap-3 ${TEAM_IDS.length === 2 ? 'sm:grid-cols-2' : 'sm:grid-cols-3'}`}>
           {TEAM_IDS.map((t) => (
-            <div key={t} className="rounded-[10px] bg-ink shadow-[inset_0_1px_3px_oklch(20%_0.014_255/0.09)] px-3 py-2.5">
-              <TeamName t={t} className="text-[13px]" />
-              <div className="mt-1 font-display text-2xl font-semibold tabular-nums">{d.scores[t]}</div>
+            <div key={t} className="flex flex-col gap-3 rounded-[14px] bg-ink px-4 py-3.5 shadow-[inset_0_1px_3px_oklch(20%_0.014_255/0.09)]">
+              <TeamName t={t} className="min-w-0 text-[14px] font-medium" />
+              <Stepper
+                value={d.scores[t]}
+                min={0}
+                max={d.pairs}
+                onChange={(v) =>
+                  set((x) => {
+                    const prev = x.scores[t]
+                    x.scores[t] = Math.max(0, v ?? 0)
+                    if (x.scores[t] > prev) x.lastResult = { kind: 'match', team: t, id: Date.now() }
+                  })
+                }
+              />
             </div>
           ))}
         </div>
@@ -1052,7 +995,7 @@ export function CharadesController({ index }: { index: number }) {
               </div>
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <Button size="xl" className="bg-ok text-night hover:bg-ok/90" onClick={() => answer('correct')}>
+              <Button size="xl" variant="success" onClick={() => answer('correct')}>
                 <Check className="!size-5" /> Correct
               </Button>
               <Button size="xl" onClick={() => answer('pass')}>

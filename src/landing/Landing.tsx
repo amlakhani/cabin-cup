@@ -10,6 +10,7 @@ import { buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { BASE, EVENT } from '@/lib/event'
 import { EventTabs } from '@/components/EventTabs'
+import { Dealt } from '@/components/fx/bump'
 
 gsap.registerPlugin(ScrollTrigger, useGSAP)
 
@@ -34,7 +35,8 @@ export default function Landing() {
         </nav>
 
         {/* hero: the headline beside the teams laid out on a sugar-paper mat */}
-        <section className="grid items-center gap-12 pb-24 pt-8 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-14 md:pt-12">
+        <section className="relative isolate grid items-center gap-12 pb-24 pt-8 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-14 md:pt-12">
+          <PaperBits />
           <div>
             <h1 className="font-display text-[clamp(2.9rem,6.2vw,4.75rem)] font-semibold leading-[1.02] tracking-[-0.035em]">
               {lines.map((l, i) => (
@@ -84,14 +86,49 @@ export default function Landing() {
   )
 }
 
+/** A few scraps of paper drifting slowly behind the hero. */
+function PaperBits() {
+  const bits = [
+    { c: 'bg-pear', s: 'size-5 rounded-full', x: '46%', y: '8%', d: 0 },
+    { c: 'bg-coral', s: 'size-4 rounded-[4px]', x: '4%', y: '88%', d: 1.2 },
+    { c: 'bg-sugar', s: 'h-3 w-9 rounded-full', x: '40%', y: '78%', d: 0.6 },
+    { c: 'bg-kraft', s: 'h-2.5 w-7 rounded-[3px]', x: '96%', y: '6%', d: 2 },
+    { c: 'bg-blue/70', s: 'size-3 rounded-full', x: '58%', y: '96%', d: 1.6 },
+  ]
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 hidden md:block">
+      {bits.map((b, i) => (
+        <motion.span
+          key={i}
+          className={cn('absolute shadow-paper-sm', b.c, b.s)}
+          style={{ left: b.x, top: b.y }}
+          initial={{ opacity: 0, scale: 0 }}
+          animate={{ opacity: 1, scale: 1, y: [0, -14, 0], rotate: [0, 20, 0] }}
+          transition={{
+            opacity: { delay: 0.9 + b.d * 0.2 },
+            scale: { type: 'spring', stiffness: 300, damping: 14, delay: 0.9 + b.d * 0.2 },
+            y: { duration: 5 + b.d, repeat: Infinity, ease: 'easeInOut' },
+            rotate: { duration: 7 + b.d, repeat: Infinity, ease: 'easeInOut' },
+          }}
+        />
+      ))}
+    </div>
+  )
+}
+
 /** The signature: each team as a card on a torn sheet of sugar paper, with the points band under them. */
 function TeamMat({ points }: { points: [number, number, number] }) {
   const teams = useStore((s) => s.teams)
   const places = TRAILER ? ['1st', '2nd'] : ['1st', '2nd', '3rd']
-  const tilt = TRAILER ? ['-rotate-[2deg]', 'rotate-[1.5deg] translate-y-1.5'] : ['-rotate-[2.5deg]', '', 'rotate-[2deg] translate-y-1.5']
+  const tilt = TRAILER ? [-2, 1.5] : [-2.5, 0.5, 2]
   return (
     <div>
-      <div className="sugar torn relative rotate-[-1deg] rounded-[28px] px-5 pb-7 pt-8 shadow-paper sm:px-8 sm:pb-9 sm:pt-10">
+      <motion.div
+        initial={{ opacity: 0, x: 60, rotate: 3 }}
+        animate={{ opacity: 1, x: 0, rotate: -1 }}
+        transition={{ type: 'spring', stiffness: 160, damping: 20, delay: 0.1 }}
+        className="sugar torn relative rounded-[28px] px-5 pb-7 pt-8 shadow-paper sm:px-8 sm:pb-9 sm:pt-10"
+      >
         <div className="rotate-[1deg]">
           <div className="mb-4 flex items-baseline justify-between text-[15px] text-sand">
             <span>The teams</span>
@@ -99,23 +136,37 @@ function TeamMat({ points }: { points: [number, number, number] }) {
           </div>
           <div className={cn('grid gap-3 sm:gap-4', TRAILER ? 'grid-cols-2' : 'grid-cols-3')}>
             {TEAM_IDS.map((t, i) => (
-              <div key={t} className={cn('sheet flex min-h-[190px] flex-col gap-2.5 rounded-[20px] p-3.5 sm:min-h-[220px] sm:p-4', tilt[i])}>
+              <Dealt
+                key={t}
+                i={i}
+                delay={0.35}
+                rotate={tilt[i]}
+                from={i % 2 ? 1 : -1}
+                whileHover={{ y: -8, rotate: 0, scale: 1.03, transition: { type: 'spring', stiffness: 400, damping: 18 } }}
+                whileTap={{ scale: 0.98 }}
+                className="sheet flex min-h-[190px] cursor-default flex-col gap-2.5 rounded-[20px] p-3.5 sm:min-h-[220px] sm:p-4"
+              >
                 <div className="h-14 rounded-[14px] sm:h-16" style={{ background: COLORS[teams[t].color].hex }} />
                 <b className="font-display text-[17px] font-semibold leading-[1.1] tracking-[-0.02em] sm:text-[21px]">{teamName(teams, t).replace(/^Team (?!\d)/, '')}</b>
                 {teams[t].name.trim() && <span className="mt-auto text-[14px] text-dust">Team {i + 1}</span>}
-              </div>
+              </Dealt>
             ))}
           </div>
-          <div className={cn('pear mt-5 grid rounded-[20px] px-5 py-4', TRAILER ? 'grid-cols-2' : 'grid-cols-3')}>
+          <motion.div
+            initial={{ opacity: 0, scaleX: 0.6, y: 10 }}
+            animate={{ opacity: 1, scaleX: 1, y: 0 }}
+            transition={{ type: 'spring', stiffness: 260, damping: 18, delay: 0.75 }}
+            className={cn('pear mt-5 grid origin-left rounded-[20px] px-5 py-4', TRAILER ? 'grid-cols-2' : 'grid-cols-3')}
+          >
             {places.map((p, i) => (
               <div key={p} className="text-[14px] text-sand">
                 <strong className="block font-display text-[clamp(2rem,4vw,2.8rem)] font-semibold leading-none tracking-[-0.03em] text-cream">{points[i]}</strong>
                 points for {p}
               </div>
             ))}
-          </div>
+          </motion.div>
         </div>
-      </div>
+      </motion.div>
       <p className="mt-6 max-w-[56ch] text-[15px] leading-relaxed text-sand">
         Ties get settled on the spot with each game&rsquo;s tiebreaker. Most points after {GAMES.length === 10 ? 'ten' : GAMES.length} games takes the{' '}
         {TRAILER ? 'night' : 'cup'}. If points are level at the end, the team with more game wins takes it.
@@ -173,7 +224,7 @@ function GameRail() {
           {GAMES.map((g) => (
             <article
               key={g.id}
-              className="sheet flex flex-col rounded-[22px] p-7 text-cream odd:rotate-[-0.6deg] even:rotate-[0.5deg] min-[900px]:h-[min(68vh,620px)] min-[900px]:w-[440px]"
+              className="sheet flex flex-col rounded-[22px] p-7 text-cream transition-[rotate,translate,box-shadow] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] odd:rotate-[-0.6deg] even:rotate-[0.5deg] hover:-translate-y-2 hover:rotate-0 hover:shadow-lift min-[900px]:h-[min(68vh,620px)] min-[900px]:w-[440px]"
             >
               <div className="flex items-baseline justify-between">
                 <span className="stock-lg flex size-14 items-center justify-center rounded-[16px] font-display text-[28px] font-semibold tracking-[-0.03em]">

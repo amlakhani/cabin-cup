@@ -4,6 +4,7 @@ import { useStore, COLORS, TEAM_IDS, TEAM_GRID, type TeamId, teamName} from '@/l
 import { useTeam, useTimerRemaining } from '@/lib/hooks'
 import { standings } from '@/lib/scoring'
 import { NumberTicker } from '@/components/fx/number-ticker'
+import { Bump } from '@/components/fx/bump'
 import { cn, fmtTime, teamCard } from '@/lib/utils'
 import { GAMES } from '@/lib/games'
 import { Swords } from 'lucide-react'
@@ -129,9 +130,14 @@ export function TopBar() {
       <div className="flex items-center gap-[0.45rem]" aria-label={`Game ${s.current + 1} of ${GAMES.length}`}>
         {GAMES.map((g, i) =>
           i === s.current ? (
-            <span key={g.id} className="pear flex h-[1.6rem] items-center rounded-[0.5rem] px-3 text-[0.95rem] font-semibold shadow-[inset_0_-3px_0_var(--color-pear-deep)]">
+            <motion.span
+              key={g.id}
+              layoutId="tv-game-now"
+              transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+              className="pear flex h-[1.6rem] items-center whitespace-nowrap rounded-[0.5rem] px-3 text-[0.95rem] font-semibold shadow-[inset_0_-3px_0_var(--color-pear-deep)]"
+            >
               {i + 1} of {GAMES.length}
-            </span>
+            </motion.span>
           ) : (
             <span
               key={g.id}
@@ -142,10 +148,10 @@ export function TopBar() {
       </div>
       <div className="flex items-center gap-3">
         {TEAM_IDS.map((t) => (
-          <span key={t} className="stock flex items-center gap-3 whitespace-nowrap rounded-[1rem] px-4 pb-[0.65rem] pt-2">
+          <Bump key={t} value={st.totals[t]} className="stock items-center gap-3 whitespace-nowrap rounded-[1rem] px-4 pb-[0.65rem] pt-2">
             <TeamLabel t={t} className="text-cream" />
             <NumberTicker value={st.totals[t]} className="font-display text-[1.5rem] font-semibold text-cream" />
-          </span>
+          </Bump>
         ))}
       </div>
     </div>
@@ -250,9 +256,9 @@ function ScoreTile({ t, value, unit, hidden, compact }: { t: TeamId; value: numb
         {team.name}
       </div>
       <div className="mt-2 flex items-baseline gap-3">
-        <span className={cn('font-display font-semibold leading-none tracking-[-0.04em]', compact ? 'text-[3.4rem]' : 'text-[5.5rem]')}>
+        <Bump value={hidden ? null : value} className={cn('font-display font-semibold leading-none tracking-[-0.04em]', compact ? 'text-[3.4rem]' : 'text-[5.5rem]')}>
           {hidden || value == null ? <span className="text-cream/25">–</span> : <NumberTicker value={value} />}
-        </span>
+        </Bump>
         {unit && <span className="text-[1.4rem] text-sand">{unit}</span>}
       </div>
     </div>

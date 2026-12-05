@@ -100,20 +100,21 @@ export default function HostApp() {
                   if (s.current !== i) goToGame(i)
                 }}
                 className={cn(
-                  'press group flex w-full items-center gap-3 rounded-[11px] px-2.5 py-2 text-left text-[14px]',
-                  active ? 'stock text-cream' : 'text-sand hover:bg-raised/60 hover:text-cream',
+                  'press group relative flex w-full items-center gap-3 rounded-[11px] px-2.5 py-2 text-left text-[14px]',
+                  active ? 'text-cream' : 'text-sand hover:bg-raised/60 hover:text-cream',
                 )}
               >
+                {active && <ActiveCard />}
                 <span
                   className={cn(
-                    'flex size-6 shrink-0 items-center justify-center rounded-[8px] border font-display text-[12px] font-semibold',
+                    'relative flex size-6 shrink-0 items-center justify-center rounded-[8px] border font-display text-[12px] font-semibold',
                     done ? 'border-transparent bg-ok/15 text-ok' : active ? 'border-transparent pear shadow-[inset_0_-2px_0_var(--color-pear-deep)]' : 'border-transparent stock text-dust',
                   )}
                 >
                   {done ? <Check className="size-3.5" /> : g.number}
                 </span>
-                <span className="truncate">{g.short}</span>
-                {s.current === i && <span className="ml-auto flex items-center gap-1 text-[11px] font-medium text-dust" aria-label="On TV"><Tv className="size-3.5" /></span>}
+                <span className="relative truncate">{g.short}</span>
+                {s.current === i && <span className="relative ml-auto flex items-center gap-1 text-[11px] font-medium text-dust" aria-label="On TV"><Tv className="size-3.5" /></span>}
               </button>
             )
           })}
@@ -144,11 +145,18 @@ export default function HostApp() {
                 key={v}
                 onClick={() => setView(v)}
                 className={cn(
-                  'press flex h-8 items-center gap-1.5 rounded-[10px] px-2.5 text-[13px] font-medium',
-                  s.view === v ? 'bg-cream text-night' : 'text-sand hover:text-cream',
+                  'press relative flex h-8 items-center gap-1.5 rounded-[10px] px-2.5 text-[13px] font-medium',
+                  s.view === v ? 'text-night' : 'text-sand hover:text-cream',
                 )}
               >
-                <Icon className="size-3.5" /> {label}
+                {s.view === v && (
+                  <motion.span
+                    layoutId="tv-view-on"
+                    className="absolute inset-0 rounded-[10px] bg-cream"
+                    transition={{ type: 'spring', stiffness: 500, damping: 34 }}
+                  />
+                )}
+                <Icon className="relative size-3.5" /> <span className="relative">{label}</span>
               </button>
             ))}
           </div>
@@ -183,6 +191,17 @@ export default function HostApp() {
   )
 }
 
+/** The card that slides between sidebar items as you move around. */
+function ActiveCard() {
+  return (
+    <motion.span
+      layoutId="host-nav-on"
+      className="stock absolute inset-0 rounded-[11px]"
+      transition={{ type: 'spring', stiffness: 520, damping: 36 }}
+    />
+  )
+}
+
 function NavItem({
   active,
   onClick,
@@ -200,13 +219,14 @@ function NavItem({
     <button
       onClick={onClick}
       className={cn(
-        'press flex w-full items-center gap-3 rounded-[11px] px-2.5 py-2 text-left text-[14px]',
-        active ? 'stock text-cream' : 'text-sand hover:bg-raised/60 hover:text-cream',
+        'press relative flex w-full items-center gap-3 rounded-[11px] px-2.5 py-2 text-left text-[14px]',
+        active ? 'text-cream' : 'text-sand hover:bg-raised/60 hover:text-cream',
       )}
     >
-      <Icon className="size-4" />
-      {label}
-      {meta && <span className="ml-auto font-mono text-[11px] text-dust">{meta}</span>}
+      {active && <ActiveCard />}
+      <Icon className="relative size-4" />
+      <span className="relative">{label}</span>
+      {meta && <span className="relative ml-auto text-[12px] text-dust">{meta}</span>}
     </button>
   )
 }

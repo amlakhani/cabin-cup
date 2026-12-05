@@ -7,6 +7,7 @@ import { standings } from '@/lib/scoring'
 import { useTeam } from '@/lib/hooks'
 import { NumberTicker } from '@/components/fx/number-ticker'
 import { celebrate } from '@/components/fx/confetti'
+import { Dealt } from '@/components/fx/bump'
 import { ordinal, teamCard } from '@/lib/utils'
 import { ease } from './parts'
 import { GameScene } from './scenes'
@@ -48,17 +49,18 @@ export function WelcomeView() {
         {[settings.place, settings.date].filter(Boolean).join(', ')}
       </motion.div>
       {hasTeams && (
-        <motion.div {...stagger(0, 0.4)} className="relative mt-16 flex gap-6">
-          {TEAM_IDS.map((t) => (
+        <div className="relative mt-16 flex gap-6">
+          {TEAM_IDS.map((t, i) => (
+            <Dealt key={t} i={i} delay={0.45} rotate={[-3, 2, -1.5][i]} from={i % 2 ? 1 : -1}>
             <span
-              key={t}
               className="rounded-[1.2rem] px-8 pb-4 pt-3 font-display text-[1.9rem] font-semibold"
               style={{ background: COLORS[teams[t].color].hex, color: COLORS[teams[t].color].ink, boxShadow: 'inset 0 -5px 0 oklch(20% 0.014 255 / 0.18), var(--shadow-paper-sm)' }}
             >
               {teamName(teams, t)}
             </span>
+            </Dealt>
           ))}
-        </motion.div>
+        </div>
       )}
       <motion.div {...stagger(0, 0.5)} className="relative mt-14 text-[1.4rem] text-dust">
         {GAMES.length} games, {TEAM_IDS.length} teams, {EVENT === 'trailer' ? 'bragging rights' : 'one cup'}
@@ -156,9 +158,16 @@ export function RulesView({ index }: { index: number }) {
           ) : (
             <>
               {/* the signature: the scene laid on a torn strip of kraft paper */}
-              <div className="kraft torn absolute inset-x-[-1rem] inset-y-0 drop-shadow-[0_6px_10px_oklch(20%_0.014_255/0.18)]" />
-              <div className="sheet absolute inset-x-6 inset-y-5 rounded-[1.4rem]" />
-              <GameScene id={def.id} className="absolute inset-x-8 inset-y-7 size-[calc(100%-3.5rem)]" />
+              <motion.div
+                initial={{ opacity: 0, x: -60, rotate: -3 }}
+                animate={{ opacity: 1, x: 0, rotate: 0 }}
+                transition={{ type: 'spring', stiffness: 200, damping: 22, delay: 0.1 }}
+                className="kraft torn absolute inset-x-[-1rem] inset-y-0 drop-shadow-[0_6px_10px_oklch(20%_0.014_255/0.18)]"
+              />
+              <Dealt rotate={-0.8} delay={0.28} className="absolute inset-x-6 inset-y-5">
+                <div className="sheet absolute inset-0 rounded-[1.4rem]" />
+                <GameScene id={def.id} className="absolute inset-2 size-[calc(100%-1rem)]" />
+              </Dealt>
             </>
           )}
         </motion.div>
@@ -183,9 +192,14 @@ export function RulesView({ index }: { index: number }) {
           <ol className="mt-5 grid gap-6">
             {def.howTo.map((step, i) => (
               <motion.li key={i} {...stagger(3 + i)} className="grid grid-cols-[4rem_1fr] items-center gap-5">
-                <span className="stock-lg flex size-[4rem] items-center justify-center rounded-[1.1rem] font-display text-[1.8rem] font-semibold text-cream">
+                <motion.span
+                  initial={{ rotate: -40, scale: 0.4 }}
+                  animate={{ rotate: 0, scale: 1 }}
+                  transition={{ type: 'spring', stiffness: 320, damping: 14, delay: 0.2 + i * 0.12 }}
+                  className="stock-lg flex size-[4rem] items-center justify-center rounded-[1.1rem] font-display text-[1.8rem] font-semibold text-cream"
+                >
                   {i + 1}
-                </span>
+                </motion.span>
                 <span className="text-[2.15rem] leading-[1.3]">{step}</span>
               </motion.li>
             ))}

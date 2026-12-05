@@ -14,10 +14,12 @@ import {
   type TTTData,
   type TeamId,
   type TotalsData,
+  TEAM_GRID,
 } from '@/lib/store'
 import { computeSheet, heatDuels, heatWaves, seriesWins } from '@/lib/scoring'
 import { useTeam, useTeamColors, useTimerRemaining } from '@/lib/hooks'
 import { NumberTicker } from '@/components/fx/number-ticker'
+import { Bump } from '@/components/fx/bump'
 import { cn, teamCard } from '@/lib/utils'
 import { TunePlay, PictionaryPlay, B2BPlay } from './trailerPlay'
 import { BigTimer, ScoreColumns, TeamLabel, TeamPill, ease } from './parts'
@@ -67,7 +69,7 @@ function HeatsPlay({ index }: { index: number }) {
   const h = d.heats[d.active]
   const judge = TEAM_IDS.find((t) => t !== h.a && t !== h.b)!
   const duels = h.total ?? heatDuels({ teams }, h.a, h.b)
-  const waves = heatWaves({ teams, players }, h.a, h.b, d.cups).length
+  const waves = heatWaves({ teams, players }, h.a, h.b, d.cups, d.seed ?? 0, d.active).length
   const wave = Math.min(d.wave, waves - 1)
   return (
     <div className="flex h-full flex-col gap-8">
@@ -287,11 +289,12 @@ function TTTPlay({ index }: { index: number }) {
 function SeriesRow({ t, wins, winner }: { t: TeamId; wins: number; winner: boolean }) {
   const team = useTeam(t)
   return (
-    <div className="flex items-center justify-between">
-      <span className="font-display text-[2.6rem] font-semibold tracking-[-0.02em]" style={{ color: winner ? team.textHex : undefined }}>
-        {team.name}
+    <div className="flex items-center justify-between gap-4">
+      <span className="flex min-w-0 items-center gap-3 font-display text-[2.2rem] font-semibold leading-[1.08] tracking-[-0.02em]" style={{ color: winner ? team.textHex : undefined }}>
+        <span className="size-[0.55em] shrink-0 rounded-[0.18em]" style={{ background: team.hex }} />
+        <span className="min-w-0 break-words">{team.name}</span>
       </span>
-      <span className="font-display text-[3.4rem] font-semibold tabular-nums">{wins}</span>
+      <span className="shrink-0 font-display text-[3.4rem] font-semibold tabular-nums">{wins}</span>
     </div>
   )
 }
@@ -441,7 +444,6 @@ function RelayRow({ t, order, cups, score, active }: { t: TeamId; order: number;
 /* ---------- match (physical cards) ---------- */
 function MatchPlay({ index }: { index: number }) {
   const d = useStore((s) => s.games[index].data as MatchData)
-  const current = d.order[d.turn % d.order.length]
   const found = TEAM_IDS.reduce((n, t) => n + d.scores[t], 0)
   const left = Math.max(0, d.pairs - found)
   return (
@@ -450,34 +452,21 @@ function MatchPlay({ index }: { index: number }) {
         index={index}
         right={
           <div className="text-right text-[1.6rem] text-sand">
-            <span className="font-display text-[2.4rem] font-semibold text-cream">{left}</span> of {d.pairs} pairs left
+            <span className="font-display text-[2.4rem] font-semibold text-cream">{d.pairs}</span> pairs on the table
           </div>
         }
       />
-      <div className="flex flex-1 flex-col items-center justify-center gap-8 text-center">
-        {left === 0 ? (
-          <div className="font-display text-[6rem] font-semibold tracking-[-0.03em]">Every pair found</div>
-        ) : (
-          <>
-            <div className="text-[1.8rem] text-dust">Flipping now</div>
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={d.turn}
-                initial={{ opacity: 0, y: 14, filter: 'blur(6px)' }}
-                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                exit={{ opacity: 0, y: -10, filter: 'blur(4px)' }}
-                transition={{ duration: 0.3, ease }}
-              >
-                <TeamPill t={current} className="text-[4rem]" />
-              </motion.div>
-            </AnimatePresence>
-            <div className="text-[2rem] text-sand">Flip two cards. Everyone gets a look.</div>
-          </>
-        )}
+      <div className="flex flex-1 flex-col items-center justify-center gap-6 text-center">
+        <div className="font-display text-[5.5rem] font-semibold leading-none tracking-[-0.035em]">
+          {left === 0 ? 'Every pair found' : 'Flip two. Find a match.'}
+        </div>
+        <div className="max-w-[52rem] text-[2rem] leading-snug text-sand">
+          Teams take turns flipping two cards. A match stays with your team, a miss goes back face-down.
+        </div>
       </div>
-      <div className="grid grid-cols-3 gap-6">
+      <div className={`grid ${TEAM_GRID} gap-6`}>
         {TEAM_IDS.map((t) => (
-          <MatchScore key={t} t={t} pairs={d.scores[t]} active={left > 0 && t === current} />
+          <MatchScore key={t} t={t} pairs={d.scores[t]} active={false} />
         ))}
       </div>
     </div>
@@ -495,7 +484,9 @@ function MatchScore({ t, pairs, active }: { t: TeamId; pairs: number; active: bo
         {team.name}
       </div>
       <div className="mt-2 flex items-baseline gap-3">
-        <NumberTicker value={pairs} className="font-display text-[5rem] font-semibold leading-none tracking-[-0.04em]" />
+        <Bump value={pairs}>
+          <NumberTicker value={pairs} className="font-display text-[5rem] font-semibold leading-none tracking-[-0.04em]" />
+        </Bump>
         <span className="text-[1.4rem] text-sand">pairs</span>
       </div>
     </motion.div>

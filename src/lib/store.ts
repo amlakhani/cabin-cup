@@ -122,6 +122,8 @@ export interface HeatsData {
   cups: 1 | 2 | 4 | 8
   wave: number
   call: { word: string; id: number } | null
+  /** changes when the host re-shuffles the player pairings */
+  seed?: number
 }
 export interface MemoryData {
   board: 0 | 1 | 2
@@ -523,6 +525,7 @@ function initialData(kind: string): GameData {
         cups: 4,
         wave: 0,
         call: null,
+        seed: Math.floor(Math.random() * 1e9),
       }
     case 'memory-board':
       return { board: 0, study: 45, stage: 'setup', scores: {} }

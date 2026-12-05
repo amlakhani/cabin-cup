@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from 'react'
+import { motion } from 'motion/react'
+import { useState, type ReactNode, useId } from 'react'
 import { Minus, Pause, Play, Plus, RotateCcw, TimerReset, Lock, Unlock, Swords, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useStore, TEAM_IDS, type TeamId, type Placement, teamName} from '@/lib/store'
@@ -30,7 +31,12 @@ export function Section({
   className?: string
 }) {
   return (
-    <section className={cn('rounded-[20px] sheet p-5', className)}>
+    <motion.section
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ type: 'spring', stiffness: 260, damping: 26 }}
+      className={cn('rounded-[20px] sheet p-5', className)}
+    >
       <header className="mb-4 flex items-start justify-between gap-4">
         <div>
           <h2 className="font-display text-[17px] font-semibold tracking-[-0.015em]">{title}</h2>
@@ -39,7 +45,7 @@ export function Section({
         {action}
       </header>
       {children}
-    </section>
+    </motion.section>
   )
 }
 
@@ -395,6 +401,7 @@ export function Segmented<T extends string | number>({
   value: T
   onChange: (v: T) => void
 }) {
+  const id = useId()
   return (
     <div className="inline-flex gap-0.5 rounded-[12px] bg-ink p-1 shadow-[inset_0_1px_2px_oklch(20%_0.014_255/0.08)]">
       {options.map((o) => (
@@ -402,11 +409,14 @@ export function Segmented<T extends string | number>({
           key={String(o.value)}
           onClick={() => onChange(o.value)}
           className={cn(
-            'press h-8 whitespace-nowrap rounded-[9px] px-3 text-[13px] font-medium',
-            value === o.value ? 'stock text-cream' : 'text-dust hover:text-cream',
+            'press relative h-8 whitespace-nowrap rounded-[9px] px-3 text-[13px] font-medium',
+            value === o.value ? 'text-cream' : 'text-dust hover:text-cream',
           )}
         >
-          {o.label}
+          {value === o.value && (
+            <motion.span layoutId={`seg-${id}`} className="stock absolute inset-0 rounded-[9px]" transition={{ type: 'spring', stiffness: 500, damping: 34 }} />
+          )}
+          <span className="relative">{o.label}</span>
         </button>
       ))}
     </div>

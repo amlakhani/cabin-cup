@@ -95,7 +95,8 @@ export function computeSheet(index: number, gs: GameState): ScoreSheet {
       const d = gs.data as MatchData
       const scores = { ...d.scores } as Record<TeamId, number | null>
       const found = TEAM_IDS.reduce((n, t) => n + d.scores[t], 0)
-      return { scores, complete: found >= d.pairs }
+      // the host types each team's pairs at the end; any count entered settles it
+      return { scores, complete: found > 0 }
     }
     case 'chopsticks': {
       const d = gs.data as ChopsticksData
@@ -213,19 +214,49 @@ export function standings(s: AppState) {
 }
 
 /** Duels in a head-to-head matchup: one per pair of players, capped by the smaller team. */
+/** Duels in a matchup: one per player on the bigger team (the smaller team sends some players twice). */
 export function heatDuels(s: Pick<AppState, 'teams'>, a: TeamId, b: TeamId) {
-  const n = Math.min(s.teams[a].members.length, s.teams[b].members.length)
+  const n = Math.max(s.teams[a].members.length, s.teams[b].members.length)
   return n > 0 ? n : DUELS_PER_HEAT
 }
 
-/** Player pairings for a matchup, split into waves of `cups` duels. */
-export function heatWaves(s: Pick<AppState, 'teams' | 'players'>, a: TeamId, b: TeamId, cups: number) {
+/** Small seeded random so pairings stay put between screens until the host re-shuffles. */
+function seeded(seed: number) {
+  let t = seed >>> 0
+  return () => {
+    t = (t + 0x6d2b79f5) >>> 0
+    let r = Math.imul(t ^ (t >>> 15), 1 | t)
+    r = (r + Math.imul(r ^ (r >>> 7), 61 | r)) ^ r
+    return ((r ^ (r >>> 14)) >>> 0) / 4294967296
+  }
+}
+function shuffled<T>(xs: T[], rnd: () => number) {
+  const out = [...xs]
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1))
+    ;[out[i], out[j]] = [out[j], out[i]]
+  }
+  return out
+}
+
+/**
+ * Random player pairings for a matchup, split into waves of `cups` duels.
+ * Everyone on both teams plays once; when one team is bigger, players from the smaller team
+ * who already had a turn go again (picked at random, no one twice before everyone has gone twice).
+ */
+export function heatWaves(s: Pick<AppState, 'teams' | 'players'>, a: TeamId, b: TeamId, cups: number, seed = 0, heat = 0) {
   const name = (id: string) => s.players.find((p) => p.id === id)?.name ?? '?'
   const n = heatDuels(s, a, b)
-  const pairs = Array.from({ length: n }, (_, i) => ({
-    a: s.teams[a].members[i] ? name(s.teams[a].members[i]) : `Player ${i + 1}`,
-    b: s.teams[b].members[i] ? name(s.teams[b].members[i]) : `Player ${i + 1}`,
-  }))
+  const rnd = seeded(seed * 7919 + heat * 104729 + 17)
+  const fill = (ids: string[]) => {
+    if (!ids.length) return Array.from({ length: n }, (_, i) => `Player ${i + 1}`)
+    const out: string[] = []
+    while (out.length < n) out.push(...shuffled(ids, rnd).map(name))
+    return out.slice(0, n)
+  }
+  const as = fill(s.teams[a].members)
+  const bs = fill(s.teams[b].members)
+  const pairs = Array.from({ length: n }, (_, i) => ({ a: as[i], b: bs[i] }))
   const waves: (typeof pairs)[] = []
   for (let i = 0; i < pairs.length; i += cups) waves.push(pairs.slice(i, i + cups))
   return waves
