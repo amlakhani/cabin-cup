@@ -17,7 +17,7 @@ import {
   type MemoryData,
   type RelayData,
   type TTTData,
-  type TotalsData, teamName} from '@/lib/store'
+  type TotalsData, teamName, memoryTally } from '@/lib/store'
 import { updateGame, setView, finalPlacement } from '@/lib/actions'
 import { DUELS_PER_HEAT, heatDuels, heatWaves, seriesWins } from '@/lib/scoring'
 import { useTimerRemaining } from '@/lib/hooks'
@@ -226,9 +226,10 @@ export function MemoryController({ index }: { index: number }) {
   const { startTimer, clearTimer } = useStore.getState()
   const set = (fn: (x: MemoryData) => void) => updateGame<MemoryData>(index, fn)
   const studyOver = d.stage === 'study' && timer?.done
+  const tally = memoryTally(d)
   return (
     <>
-      <Section title="Board" hint="Pick a board and a study window before you start.">
+      <Section title="Board" hint="Play all three boards in order. Pick a study window before you start each one.">
         <div className="grid grid-cols-3 gap-3">
           {BOARDS.map((b, i) => (
             <button
@@ -237,13 +238,18 @@ export function MemoryController({ index }: { index: number }) {
               onClick={() => set((x) => void (x.board = i as 0 | 1 | 2))}
               className={cn(
                 'press overflow-hidden rounded-[12px] border text-left disabled:opacity-50',
-                d.board === i ? 'border-cream/70' : 'border-line hover:border-line-strong',
+                d.board === i ? 'border-transparent shadow-[0_0_0_3px_var(--color-pear-deep)]' : 'border-line hover:border-line-strong',
               )}
             >
               <img src={b.src} alt="" className="aspect-[16/9] w-full object-cover" />
               <div className="flex items-center justify-between px-3 py-2 text-sm">
-                <span className="font-medium">{b.label}</span>
-                <span className="text-xs text-dust">{b.count} items</span>
+                <span className="font-medium">
+                  {i + 1}. {b.label}
+                </span>
+                <span className="flex items-center gap-1 text-xs text-dust">
+                  {tally.scored[i] && <Check className="size-3.5 text-ok" />}
+                  {b.count} items
+                </span>
               </div>
             </button>
           ))}
@@ -328,7 +334,10 @@ export function MemoryController({ index }: { index: number }) {
         </Section>
       )}
 
-      <Section title="Correct answers" hint="Count each correct item once per team. Obvious misspellings are fine.">
+      <Section
+        title={`Correct answers, ${BOARDS[d.board].label} board`}
+        hint="Count each correct item once per team. Obvious misspellings are fine. Each board adds to the running total."
+      >
         <div className="grid gap-2.5">
           {TEAM_IDS.map((t) => (
             <TeamScoreRow
@@ -336,15 +345,66 @@ export function MemoryController({ index }: { index: number }) {
               t={t}
               unit="items"
               max={BOARDS[d.board].count}
-              value={d.scores[t]}
+              value={tally.boards[d.board]?.[t]}
               onChange={(v) =>
                 set((x) => {
-                  if (v == null) delete x.scores[t]
-                  else x.scores[t] = v
+                  const boards = memoryTally(x).boards.map((bd) => ({ ...bd }))
+                  if (v == null) delete boards[x.board][t]
+                  else boards[x.board][t] = v
+                  x.boardScores = boards
+                  x.scores = memoryTally(x).totals
                 })
               }
             />
           ))}
+        </div>
+        {tally.scored[d.board] && d.board < 2 && (
+          <Button
+            className="mt-4"
+            variant="primary"
+            onClick={() => {
+              set((x) => {
+                x.board = (x.board + 1) as 0 | 1 | 2
+                x.stage = 'setup'
+              })
+              clearTimer()
+            }}
+          >
+            <SkipForward /> Next board: {BOARDS[d.board + 1].label}
+          </Button>
+        )}
+      </Section>
+
+      <Section title="Running total" hint="All three boards add up. Highest total wins the game.">
+        <div className="overflow-hidden rounded-[12px] bg-ink shadow-[inset_0_1px_3px_oklch(20%_0.014_255/0.09)]">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="text-left text-xs text-dust">
+                <th className="px-4 py-2.5 font-medium">Team</th>
+                {BOARDS.map((bd, i) => (
+                  <th key={bd.id} className={cn('px-3 py-2.5 text-right font-medium', i === d.board && 'text-cream')}>
+                    {bd.label}
+                  </th>
+                ))}
+                <th className="px-4 py-2.5 text-right font-medium text-cream">Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              {TEAM_IDS.map((t) => (
+                <tr key={t} className="border-t border-line">
+                  <td className="px-4 py-2.5">
+                    <TeamName t={t} className="font-medium" />
+                  </td>
+                  {BOARDS.map((bd, i) => (
+                    <td key={bd.id} className={cn('px-3 py-2.5 text-right tabular-nums', i === d.board ? 'text-cream' : 'text-sand')}>
+                      {tally.boards[i]?.[t] ?? <span className="text-dust">–</span>}
+                    </td>
+                  ))}
+                  <td className="px-4 py-2.5 text-right font-display text-lg font-semibold tabular-nums">{tally.totals[t] ?? 0}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </Section>
     </>

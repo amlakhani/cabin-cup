@@ -129,7 +129,10 @@ export interface MemoryData {
   board: 0 | 1 | 2
   study: 30 | 45 | 60
   stage: 'setup' | 'study' | 'write' | 'reveal'
+  /** running total across the boards (kept in step with boardScores) */
   scores: Partial<Record<TeamId, number>>
+  /** correct items per team for each of the three boards */
+  boardScores?: Partial<Record<TeamId, number>>[]
 }
 export interface Series {
   a: TeamId
@@ -528,7 +531,7 @@ function initialData(kind: string): GameData {
         seed: Math.floor(Math.random() * 1e9),
       }
     case 'memory-board':
-      return { board: 0, study: 45, stage: 'setup', scores: {} }
+      return { board: 0, study: 45, stage: 'setup', scores: {}, boardScores: [{}, {}, {}] }
     case 'tictactoe':
       return {
         series: [
@@ -990,4 +993,17 @@ export function startShowSync() {
     ch.close()
     window.removeEventListener('storage', onStorage)
   }
+}
+
+/** Memorize the Board: each board's counts, and each team's running total across the boards. */
+export function memoryTally(d: { boardScores?: Partial<Record<TeamId, number>>[]; scores: Partial<Record<TeamId, number>> }) {
+  // saves from before boards were scored separately keep their single count on the first board
+  const boards = d.boardScores ?? [{ ...d.scores }, {}, {}]
+  const totals = {} as Partial<Record<TeamId, number>>
+  TEAM_IDS.forEach((t) => {
+    const vals = boards.map((b) => b[t]).filter((v): v is number => v != null)
+    if (vals.length) totals[t] = vals.reduce((a, v) => a + v, 0)
+  })
+  const scored = boards.map((b) => TEAM_IDS.every((t) => b[t] != null))
+  return { boards, totals, scored, done: scored.every(Boolean) }
 }

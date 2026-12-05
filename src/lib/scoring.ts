@@ -19,7 +19,7 @@ import type {
   TeamId,
   TotalsData,
 } from './store'
-import { TEAM_IDS, useStore, chaatNeed } from './store'
+import { TEAM_IDS, useStore, chaatNeed, memoryTally } from './store'
 
 export const DUELS_PER_HEAT = 8
 
@@ -40,9 +40,14 @@ export function computeSheet(index: number, gs: GameState): ScoreSheet {
   const kind = GAMES[index].kind
   const empty = { A: null, B: null, C: null } as Record<TeamId, number | null>
   switch (kind) {
-    case 'totals':
     case 'memory-board': {
-      const d = gs.data as TotalsData | MemoryData
+      const t = memoryTally(gs.data as MemoryData)
+      const scores = { ...empty }
+      TEAM_IDS.forEach((k) => (scores[k] = t.totals[k] ?? null))
+      return { scores, complete: t.done }
+    }
+    case 'totals': {
+      const d = gs.data as TotalsData
       const scores = { ...empty }
       TEAM_IDS.forEach((t) => (scores[t] = d.scores[t] ?? null))
       return { scores, complete: TEAM_IDS.every((t) => d.scores[t] != null) }

@@ -15,6 +15,7 @@ import {
   type TeamId,
   type TotalsData,
   TEAM_GRID,
+  memoryTally,
 } from '@/lib/store'
 import { computeSheet, heatDuels, heatWaves, seriesWins } from '@/lib/scoring'
 import { useTeam, useTeamColors, useTimerRemaining } from '@/lib/hooks'
@@ -208,7 +209,7 @@ function MemoryPlay({ index }: { index: number }) {
               transition={{ duration: 0.35, ease }}
             />
           </div>
-          <ScoreColumns scores={d.scores} unit="items" compact />
+          <MemoryTallyRow d={d} board={d.board} />
         </div>
         <div className="flex min-h-0 flex-col">
           <div className="flex items-baseline justify-between">
@@ -238,7 +239,17 @@ function MemoryPlay({ index }: { index: number }) {
   }
   return (
     <div className="flex h-full flex-col gap-10">
-      <PlayHeader index={index} right={<div className="text-[1.4rem] text-sand">{board.label} board, {board.count} items</div>} />
+      <PlayHeader
+        index={index}
+        right={
+          <div className="text-right text-[1.4rem] text-sand">
+            <span className="font-display text-[2rem] font-semibold text-cream">Board {d.board + 1} of 3</span>
+            <div>
+              {board.label}, {board.count} items
+            </div>
+          </div>
+        }
+      />
       <div className="flex flex-1 flex-col items-center justify-center gap-10 text-center">
         {d.stage === 'setup' && (
           <p className="max-w-[44rem] text-[2.4rem] leading-snug text-sand">
@@ -257,6 +268,53 @@ function MemoryPlay({ index }: { index: number }) {
           </>
         )}
       </div>
+      {d.stage === 'setup' && d.board > 0 && <MemoryTallyRow d={d} board={null} />}
+    </div>
+  )
+}
+
+/** Each team's count on this board (or none between boards) above its running total. */
+function MemoryTallyRow({ d, board }: { d: MemoryData; board: number | null }) {
+  const tally = memoryTally(d)
+  return (
+    <div className={`grid ${TEAM_GRID} gap-5`}>
+      {TEAM_IDS.map((t) => (
+        <MemoryTallyTile key={t} t={t} now={board == null ? undefined : tally.boards[board]?.[t]} total={tally.totals[t] ?? 0} boards={tally.boards.map((b) => b[t])} />
+      ))}
+    </div>
+  )
+}
+
+function MemoryTallyTile({ t, now, total, boards }: { t: TeamId; now: number | undefined; total: number; boards: (number | undefined)[] }) {
+  const team = useTeam(t)
+  return (
+    <div className="rounded-[1.2rem] border px-6 pb-4 pt-5" style={teamCard(team.hex)}>
+      <div className="font-display text-[1.4rem] font-semibold leading-tight tracking-[-0.02em]" style={{ color: team.textHex }}>
+        {team.name}
+      </div>
+      {now !== undefined || boards.some((b) => b != null) ? (
+        <>
+          {now !== undefined && (
+            <div className="mt-2 flex items-baseline gap-2 whitespace-nowrap">
+              <Bump value={now ?? null} className="font-display text-[3.2rem] font-semibold leading-none tracking-[-0.04em]">
+                {now == null ? <span className="text-cream/25">–</span> : <NumberTicker value={now} />}
+              </Bump>
+              <span className="text-[1.2rem] text-sand">this board</span>
+            </div>
+          )}
+          <div className="mt-3 flex items-baseline justify-between gap-3 border-t border-line pt-2.5 whitespace-nowrap">
+            <span className="text-[1.15rem] tabular-nums text-dust">{boards.map((b) => (b == null ? '–' : b)).join(' + ')}</span>
+            <span className="font-display text-[1.7rem] font-semibold tabular-nums">
+              Total{' '}
+              <Bump value={total}>
+                <NumberTicker value={total} />
+              </Bump>
+            </span>
+          </div>
+        </>
+      ) : (
+        <div className="mt-2 text-[1.3rem] text-dust">No boards yet</div>
+      )}
     </div>
   )
 }
