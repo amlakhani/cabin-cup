@@ -35,7 +35,7 @@ import { TeamsPage } from './Teams'
 import { StandingsPage } from './Standings'
 import { PackingPage } from './Packing'
 import { usePacking } from '@/lib/packing'
-import { startCloudSync, useCloud } from '@/lib/cloud'
+import { startCloudSync, syncNow, useCloud } from '@/lib/cloud'
 
 type Page = 'setup' | 'teams' | 'game' | 'standings' | 'packing'
 
@@ -212,25 +212,41 @@ export default function HostApp() {
   )
 }
 
-/** Whether this device's setup and packing list are saved to the cloud. */
+/** Whether this device's setup and packing list are saved to the cloud, with a button to check for changes. */
 function CloudStatus() {
   const status = useCloud((c) => c.status)
+  const checkedAt = useCloud((c) => c.checkedAt)
+  const busy = status === 'saving' || status === 'loading'
   const text = {
     idle: 'Connecting to cloud save…',
-    loading: 'Loading your saved setup…',
+    loading: 'Checking for changes…',
     saving: 'Saving to the cloud…',
-    saved: 'Saved to the cloud, on every device',
+    saved: 'Saved to the cloud',
     updated: 'Updated from another device',
-    offline: 'Offline. Saved on this device; will sync when back online',
+    offline: 'Offline. Saved on this device; syncs when back online',
   }[status]
-  const Icon = status === 'offline' ? CloudOff : status === 'saving' || status === 'loading' ? RefreshCw : Cloud
+  const Icon = status === 'offline' ? CloudOff : busy ? RefreshCw : Cloud
+  const when = checkedAt ? new Date(checkedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : null
   return (
     <div
       role="status"
-      className={cn('mx-3 mb-2 flex items-start gap-2 rounded-[10px] px-2.5 py-2 text-[12px] leading-snug', status === 'offline' ? 'bg-warn/10 text-warn' : 'text-dust')}
+      className={cn('mx-3 mb-2 rounded-[10px] px-2.5 py-2 text-[12px] leading-snug', status === 'offline' ? 'bg-warn/10 text-warn' : 'text-dust')}
     >
-      <Icon className={cn('mt-px size-3.5 shrink-0', (status === 'saving' || status === 'loading') && 'animate-spin', status === 'saved' && 'text-ok')} />
-      {text}
+      <div className="flex items-start gap-2">
+        <Icon className={cn('mt-px size-3.5 shrink-0', busy && 'animate-spin', status === 'saved' && 'text-ok')} />
+        <span className="flex-1">
+          {text}
+          {when && !busy && status !== 'offline' && <span className="block text-dust/80">Last checked {when}</span>}
+        </span>
+        <button
+          type="button"
+          onClick={() => void syncNow()}
+          disabled={busy}
+          className="press -my-0.5 shrink-0 rounded-[8px] px-2 py-0.5 font-medium text-cream underline decoration-line-strong underline-offset-2 hover:bg-raised disabled:opacity-40"
+        >
+          Sync now
+        </button>
+      </div>
     </div>
   )
 }

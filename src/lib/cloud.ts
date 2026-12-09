@@ -8,8 +8,9 @@ import { backupNow, makeSetlist, shuffle, useStore, type AppState } from '@/lib/
 import { SUGGESTED, renameGroups, usePacking, type PackItem } from '@/lib/packing'
 
 type Status = 'idle' | 'loading' | 'saving' | 'saved' | 'offline' | 'updated'
-export const useCloud = create<{ status: Status; at: number | null }>(() => ({ status: 'idle', at: null }))
+export const useCloud = create<{ status: Status; at: number | null; checkedAt: number | null }>(() => ({ status: 'idle', at: null, checkedAt: null }))
 const setStatus = (status: Status) => useCloud.setState({ status, at: Date.now() })
+const CHECK_EVERY_MS = 10 * 60 * 1000
 
 /* ---------- what syncs ---------- */
 const SETUP_FIELDS: Record<string, string[]> = {
@@ -134,6 +135,7 @@ function syncer<T>(spec: Spec<T>) {
       if (first) setStatus('loading')
       const r = await fetch(`/api/sync?key=${spec.key}`, { cache: 'no-store' })
       if (!r.ok) throw new Error(String(r.status))
+      useCloud.setState({ checkedAt: Date.now() })
       const remote = (await r.json()) as { rev: number; data: T | null }
       if (!remote.data) {
         // nothing in the cloud yet: this device starts it if it has real content
@@ -205,6 +207,11 @@ function syncer<T>(spec: Spec<T>) {
 
   let lastHash = hashOf(spec.read())
   return {
+    /** Check the cloud now, unless a save is already on its way. */
+    async check() {
+      if (busy || timer) return
+      await pull()
+    },
     start() {
       void pull(true)
       const unsub = spec.subscribe(() => {
@@ -213,15 +220,12 @@ function syncer<T>(spec: Spec<T>) {
         lastHash = h
         if (meta.base == null ? spec.hasContent(spec.read()) : h !== hashOf(meta.base)) schedule()
       })
-      const onFocus = () => document.visibilityState === 'visible' && !busy && !timer && void pull()
-      document.addEventListener('visibilitychange', onFocus)
-      window.addEventListener('focus', onFocus)
-      window.addEventListener('online', onFocus)
+      // back online after a dropout: send anything saved while offline
+      const onOnline = () => !busy && !timer && void pull()
+      window.addEventListener('online', onOnline)
       return () => {
         unsub()
-        document.removeEventListener('visibilitychange', onFocus)
-        window.removeEventListener('focus', onFocus)
-        window.removeEventListener('online', onFocus)
+        window.removeEventListener('online', onOnline)
       }
     },
   }
@@ -286,8 +290,23 @@ export function startCloudSync() {
   })
   const a = setup.start()
   const b = pack.start()
+  checkNow = async () => {
+    setStatus('loading')
+    await Promise.all([setup.check(), pack.check()])
+    if (useCloud.getState().status === 'loading') setStatus('saved')
+  }
+  // a quiet look every 10 minutes while the host page is on screen; nothing changes unless something did
+  const every = setInterval(() => {
+    if (document.visibilityState === 'visible') void Promise.all([setup.check(), pack.check()])
+  }, CHECK_EVERY_MS)
   return () => {
     a()
     b()
+    clearInterval(every)
+    checkNow = async () => {}
   }
 }
+
+let checkNow: () => Promise<void> = async () => {}
+/** The Sync now button: fetch anything changed on another device right away. */
+export const syncNow = () => checkNow()
