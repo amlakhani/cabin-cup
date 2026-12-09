@@ -172,7 +172,7 @@ const CABIN_GAMES: GameDef[] = [
   {
     id: 'chopstick',
     number: 8,
-    title: 'Chopstick Kiss Transfer',
+    title: 'Chopstick Hershey Kisses Transfer',
     short: 'Chopsticks',
     skills: ['Fine motor', 'Focus'],
     kind: 'chopsticks',

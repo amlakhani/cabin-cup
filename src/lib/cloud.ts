@@ -5,7 +5,7 @@ import { create } from 'zustand'
 import { GAMES } from '@/lib/games'
 import { EVENT } from '@/lib/event'
 import { backupNow, makeSetlist, shuffle, useStore, type AppState } from '@/lib/store'
-import { SUGGESTED, usePacking, type PackItem } from '@/lib/packing'
+import { SUGGESTED, renameGroups, usePacking, type PackItem } from '@/lib/packing'
 
 type Status = 'idle' | 'loading' | 'saving' | 'saved' | 'offline' | 'updated'
 export const useCloud = create<{ status: Status; at: number | null }>(() => ({ status: 'idle', at: null }))
@@ -278,7 +278,7 @@ export function startCloudSync() {
   const pack = syncer<PackItem[]>({
     key: `${EVENT}-packing`,
     read: () => usePacking.getState().items,
-    apply: (items) => usePacking.setState({ items }),
+    apply: (items) => usePacking.setState({ items: renameGroups(items) }),
     hasContent: (items) => JSON.stringify(packNormal(items)) !== starterPack,
     flat: flatPack,
     unflat: unflatPack,

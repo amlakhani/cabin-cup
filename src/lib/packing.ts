@@ -21,7 +21,7 @@ const CABIN: [string, string[]][] = [
   ['Running Tic-Tac-Toe', ['Painter’s tape for the 3×3 grid', 'Cups to flip', '3 markers per team, in team colours']],
   ['Balloon Cup Relay', ['Balloons, plenty of spares', '25 plastic cups', 'Long table']],
   ['Match the Pictures', ['Printed family photo pairs']],
-  ['Chopstick Kiss Transfer', ['Chopsticks, a pair per team plus spares', 'Bag of Hershey’s Kisses', '1 cup per team']],
+  ['Chopstick Hershey Kisses Transfer', ['Chopsticks, a pair per team plus spares', 'Bag of Hershey’s Kisses', '1 cup per team']],
   ['Cup Balance Finale', ['Ping-pong balls', 'Stack of plastic cups']],
 ]
 
@@ -37,6 +37,11 @@ export const SUGGESTED = (EVENT === 'trailer' ? TRAILER : CABIN).flatMap(([group
   texts.map((text) => ({ group, text })),
 )
 export const GROUPS = [...new Set([...(EVENT === 'trailer' ? TRAILER : CABIN).map(([g]) => g), OTHER])]
+
+/** Section names that changed: lists saved under the old name move to the new one. */
+const RENAMED: Record<string, string> = { 'Chopstick Kiss Transfer': 'Chopstick Hershey Kisses Transfer' }
+export const renameGroups = (items: PackItem[]) =>
+  items.some((i) => RENAMED[i.group]) ? items.map((i) => (RENAMED[i.group] ? { ...i, group: RENAMED[i.group] } : i)) : items
 
 const id = () => Math.random().toString(36).slice(2, 10)
 const suggested = (): PackItem[] => SUGGESTED.map((s) => ({ ...s, id: id(), done: false }))
@@ -73,6 +78,11 @@ export const usePacking = create<PackState>()(
         return missing.length
       },
     }),
-    { name: `${STORAGE_KEY}-packing`, version: 1, partialize: (s) => ({ items: s.items }) },
+    {
+      name: `${STORAGE_KEY}-packing`,
+      version: 2,
+      partialize: (s) => ({ items: s.items }),
+      migrate: (old) => ({ items: renameGroups((old as { items?: PackItem[] })?.items ?? suggested()) }) as PackState,
+    },
   ),
 )
