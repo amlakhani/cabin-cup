@@ -16,6 +16,9 @@ import {
   Tv,
   Check,
   ListChecks,
+  Cloud,
+  CloudOff,
+  RefreshCw,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useStore, startHostSync, TEAM_IDS, type ShowView, teamName} from '@/lib/store'
@@ -32,6 +35,7 @@ import { TeamsPage } from './Teams'
 import { StandingsPage } from './Standings'
 import { PackingPage } from './Packing'
 import { usePacking } from '@/lib/packing'
+import { startCloudSync, useCloud } from '@/lib/cloud'
 
 type Page = 'setup' | 'teams' | 'game' | 'standings' | 'packing'
 
@@ -55,6 +59,7 @@ export default function HostApp() {
   }
 
   useEffect(() => startHostSync(), [])
+  useEffect(() => startCloudSync(), [])
   useChaatRelay()
 
   useEffect(() => {
@@ -133,6 +138,7 @@ export default function HostApp() {
             )
           })}
         </nav>
+        <CloudStatus />
         <div className="border-t border-line p-3">
           <div className="grid gap-1.5">
             {st.order.map((t) => (
@@ -202,6 +208,29 @@ export default function HostApp() {
           </AnimatePresence>
         </main>
       </div>
+    </div>
+  )
+}
+
+/** Whether this device's setup and packing list are saved to the cloud. */
+function CloudStatus() {
+  const status = useCloud((c) => c.status)
+  const text = {
+    idle: 'Connecting to cloud save…',
+    loading: 'Loading your saved setup…',
+    saving: 'Saving to the cloud…',
+    saved: 'Saved to the cloud, on every device',
+    updated: 'Updated from another device',
+    offline: 'Offline. Saved on this device; will sync when back online',
+  }[status]
+  const Icon = status === 'offline' ? CloudOff : status === 'saving' || status === 'loading' ? RefreshCw : Cloud
+  return (
+    <div
+      role="status"
+      className={cn('mx-3 mb-2 flex items-start gap-2 rounded-[10px] px-2.5 py-2 text-[12px] leading-snug', status === 'offline' ? 'bg-warn/10 text-warn' : 'text-dust')}
+    >
+      <Icon className={cn('mt-px size-3.5 shrink-0', (status === 'saving' || status === 'loading') && 'animate-spin', status === 'saved' && 'text-ok')} />
+      {text}
     </div>
   )
 }

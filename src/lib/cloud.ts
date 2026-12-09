@@ -1,0 +1,293 @@
+// Keeps the host's saved setup and the packing list the same on every device, through /api/sync.
+// Only setup syncs (titles, roster, teams, songs, Feud questions, words and prompts, game settings);
+// live scores stay on the laptop that's running the night.
+import { create } from 'zustand'
+import { GAMES } from '@/lib/games'
+import { EVENT } from '@/lib/event'
+import { backupNow, makeSetlist, shuffle, useStore, type AppState } from '@/lib/store'
+import { SUGGESTED, usePacking, type PackItem } from '@/lib/packing'
+
+type Status = 'idle' | 'loading' | 'saving' | 'saved' | 'offline' | 'updated'
+export const useCloud = create<{ status: Status; at: number | null }>(() => ({ status: 'idle', at: null }))
+const setStatus = (status: Status) => useCloud.setState({ status, at: Date.now() })
+
+/* ---------- what syncs ---------- */
+const SETUP_FIELDS: Record<string, string[]> = {
+  tune: ['songs', 'clipSec'],
+  feud: ['questions'],
+  pictionary: ['words', 'rounds'],
+  chaat: ['turnSec', 'skips', 'rounds'],
+  b2b: ['rounds'],
+  charades: ['prompts'],
+}
+
+interface SetupDoc {
+  settings: AppState['settings']
+  players: AppState['players']
+  teams: AppState['teams']
+  games: Record<string, Record<string, unknown>>
+}
+
+function setupOf(s: AppState): SetupDoc {
+  const games: SetupDoc['games'] = {}
+  GAMES.forEach((g, i) => {
+    const fields = SETUP_FIELDS[g.kind]
+    const d = s.games[i]?.data as unknown as Record<string, unknown> | undefined
+    if (!fields || !d) return
+    games[g.id] = Object.fromEntries(fields.filter((f) => d[f] !== undefined).map((f) => [f, d[f]]))
+  })
+  return { settings: s.settings, players: s.players, teams: s.teams, games }
+}
+
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
+
+function applySetup(doc: SetupDoc) {
+  useStore.getState().set((s) => {
+    if (doc.settings) s.settings = { ...s.settings, ...doc.settings }
+    if (doc.players) s.players = doc.players
+    if (doc.teams) s.teams = doc.teams
+    GAMES.forEach((g, i) => {
+      const remote = doc.games?.[g.id]
+      const d = s.games[i]?.data as unknown as Record<string, unknown> | undefined
+      if (!remote || !d) return
+      for (const [f, v] of Object.entries(remote)) {
+        if (same(d[f], v)) continue
+        d[f] = v
+        // lists the game deals from get re-dealt when they change
+        if (g.kind === 'tune' && f === 'songs') (d as unknown as { setlist: number[][] }).setlist = makeSetlist(v as never)
+        if ((g.kind === 'pictionary' && f === 'words') || (g.kind === 'charades' && f === 'prompts'))
+          (d as unknown as { order: number[] }).order = shuffle([...(v as string[]).keys()])
+      }
+    })
+  })
+}
+
+/* ---------- one synced list ---------- */
+type Flat = Record<string, unknown>
+interface Spec<T> {
+  key: string
+  read: () => T
+  apply: (data: T) => void
+  /** true when this device has something worth keeping (not just the starter content) */
+  hasContent: (data: T) => boolean
+  /** split into independent pieces so edits from two devices can be merged piece by piece */
+  flat: (data: T) => Flat
+  unflat: (flat: Flat, remote: T, local: T) => T
+  subscribe: (cb: () => void) => () => void
+}
+
+/** Three-way merge: a piece this device changed since the last sync keeps this device's version; everything else takes the cloud's. */
+function merge<T>(spec: Spec<T>, base: T | null, local: T, remote: T): T {
+  if (!base) return remote
+  const b = spec.flat(base)
+  const l = spec.flat(local)
+  const r = spec.flat(remote)
+  const out: Flat = {}
+  for (const k of new Set([...Object.keys(r), ...Object.keys(l)])) {
+    const v = same(l[k], b[k]) ? r[k] : l[k]
+    if (v !== undefined) out[k] = v
+  }
+  return spec.unflat(out, remote, local)
+}
+
+function syncer<T>(spec: Spec<T>) {
+  const metaKey = `cloud-${spec.key}`
+  type Meta = { rev: number; base: T | null }
+  const loadMeta = (): Meta => {
+    try {
+      const m = JSON.parse(localStorage.getItem(metaKey) || '') as Meta
+      return { rev: m.rev ?? 0, base: m.base ?? null }
+    } catch {
+      return { rev: 0, base: null }
+    }
+  }
+  let meta = loadMeta()
+  const saveMeta = () => {
+    try {
+      localStorage.setItem(metaKey, JSON.stringify(meta))
+    } catch {
+      /* storage full */
+    }
+  }
+  const hashOf = (d: T | null) => (d == null ? '' : JSON.stringify(spec.flat(d)))
+  const dirty = () => meta.base != null && hashOf(spec.read()) !== hashOf(meta.base)
+  let timer: ReturnType<typeof setTimeout> | null = null
+  let busy = false
+  let again = false
+
+  /** Bring in the cloud's copy, keeping any edits this device made since it last synced. */
+  const takeRemote = (rev: number, remote: T) => {
+    const local = spec.read()
+    const hadEdits = dirty()
+    const wasSynced = meta.base != null
+    const merged = hadEdits ? merge(spec, meta.base, local, remote) : remote
+    if (meta.base == null && spec.hasContent(local)) backupNow('Before loading from the cloud')
+    if (!same(spec.flat(merged), spec.flat(local))) spec.apply(merged)
+    meta = { rev, base: remote }
+    saveMeta()
+    setStatus(wasSynced ? 'updated' : 'saved')
+    if (hadEdits && !same(spec.flat(merged), spec.flat(remote))) schedule(200) // send our part back up
+  }
+
+  async function pull(first = false) {
+    try {
+      if (first) setStatus('loading')
+      const r = await fetch(`/api/sync?key=${spec.key}`, { cache: 'no-store' })
+      if (!r.ok) throw new Error(String(r.status))
+      const remote = (await r.json()) as { rev: number; data: T | null }
+      if (!remote.data) {
+        // nothing in the cloud yet: this device starts it if it has real content
+        if (spec.hasContent(spec.read())) await push()
+        else setStatus('saved')
+        return
+      }
+      if (remote.rev === meta.rev) {
+        if (dirty()) await push()
+        else setStatus('saved')
+        return
+      }
+      if (remote.rev > meta.rev) {
+        const wasNew = meta.base == null
+        takeRemote(remote.rev, remote.data)
+        if (wasNew) setStatus('saved')
+      }
+    } catch {
+      setStatus('offline')
+    }
+  }
+
+  async function push() {
+    if (busy) {
+      again = true
+      return
+    }
+    busy = true
+    setStatus('saving')
+    try {
+      const data = spec.read()
+      const r = await fetch('/api/sync', {
+        method: 'PUT',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ key: spec.key, baseRev: meta.rev, data }),
+      })
+      if (r.status === 409) {
+        // another device saved first: merge its changes with ours, then send the result
+        const remote = (await r.json()) as { rev: number; data: T | null }
+        if (remote.data) takeRemote(remote.rev, remote.data)
+        else {
+          meta = { rev: remote.rev, base: null }
+          again = true
+        }
+      } else if (r.ok) {
+        const { rev } = (await r.json()) as { rev: number }
+        meta = { rev, base: data }
+        saveMeta()
+        setStatus('saved')
+      } else throw new Error(String(r.status))
+    } catch {
+      setStatus('offline')
+    } finally {
+      busy = false
+      if (again) {
+        again = false
+        schedule()
+      } else if (useCloud.getState().status !== 'offline' && (meta.base == null ? false : dirty())) schedule()
+    }
+  }
+
+  function schedule(ms = 1500) {
+    if (timer) clearTimeout(timer)
+    timer = setTimeout(() => {
+      timer = null
+      if (meta.base == null || dirty()) void push()
+    }, ms)
+  }
+
+  let lastHash = hashOf(spec.read())
+  return {
+    start() {
+      void pull(true)
+      const unsub = spec.subscribe(() => {
+        const h = hashOf(spec.read())
+        if (h === lastHash) return
+        lastHash = h
+        if (meta.base == null ? spec.hasContent(spec.read()) : h !== hashOf(meta.base)) schedule()
+      })
+      const onFocus = () => document.visibilityState === 'visible' && !busy && !timer && void pull()
+      document.addEventListener('visibilitychange', onFocus)
+      window.addEventListener('focus', onFocus)
+      window.addEventListener('online', onFocus)
+      return () => {
+        unsub()
+        document.removeEventListener('visibilitychange', onFocus)
+        window.removeEventListener('focus', onFocus)
+        window.removeEventListener('online', onFocus)
+      }
+    },
+  }
+}
+
+/* ---------- the two lists ---------- */
+const packNormal = (items: PackItem[]) => items.map((i) => [i.text, i.group, i.done])
+const starterPack = JSON.stringify(SUGGESTED.map((s) => [s.text, s.group, false]))
+
+/** Setup pieces: each setting, the roster, each team, each game's lists. */
+function flatSetup(d: SetupDoc): Flat {
+  const f: Flat = { players: d.players }
+  for (const [k, v] of Object.entries(d.settings ?? {})) f[`settings.${k}`] = v
+  for (const [k, v] of Object.entries(d.teams ?? {})) f[`teams.${k}`] = v
+  for (const [g, fields] of Object.entries(d.games ?? {})) for (const [k, v] of Object.entries(fields)) f[`games.${g}.${k}`] = v
+  return f
+}
+function unflatSetup(f: Flat, remote: SetupDoc): SetupDoc {
+  const out: SetupDoc = { settings: { ...remote.settings }, players: remote.players, teams: { ...remote.teams }, games: {} }
+  for (const [k, v] of Object.entries(f)) {
+    const [head, a, b] = k.split('.')
+    if (head === 'players') out.players = v as SetupDoc['players']
+    else if (head === 'settings') (out.settings as unknown as Flat)[a] = v
+    else if (head === 'teams') (out.teams as unknown as Flat)[a] = v
+    else if (head === 'games') (out.games[a] ??= {})[b] = v
+  }
+  return out
+}
+/** Packing pieces: one per item, so a tick on one device and an added item on another both survive. */
+const flatPack = (items: PackItem[]): Flat => Object.fromEntries(items.map((i) => [i.id, i]))
+function unflatPack(f: Flat, remote: PackItem[], local: PackItem[]): PackItem[] {
+  const order = [...remote.map((i) => i.id), ...local.map((i) => i.id).filter((k) => !remote.some((r) => r.id === k))]
+  return order.filter((k) => f[k]).map((k) => f[k] as PackItem)
+}
+let starterSetup = ''
+
+/** Start syncing on the host screen. Returns a stop function. */
+export function startCloudSync() {
+  if (typeof window === 'undefined' || !('fetch' in window)) return () => {}
+  if (!starterSetup) {
+    // what a brand-new device looks like, so it never overwrites real data with blanks
+    const blank = useStore.getInitialState?.() as AppState | undefined
+    starterSetup = blank ? JSON.stringify(setupOf(blank)) : ''
+  }
+  const setup = syncer<SetupDoc>({
+    key: `${EVENT}-setup`,
+    read: () => setupOf(useStore.getState()),
+    apply: applySetup,
+    hasContent: (d) => JSON.stringify(d) !== starterSetup,
+    flat: flatSetup,
+    unflat: (f, remote) => unflatSetup(f, remote),
+    subscribe: (cb) => useStore.subscribe(cb),
+  })
+  const pack = syncer<PackItem[]>({
+    key: `${EVENT}-packing`,
+    read: () => usePacking.getState().items,
+    apply: (items) => usePacking.setState({ items }),
+    hasContent: (items) => JSON.stringify(packNormal(items)) !== starterPack,
+    flat: flatPack,
+    unflat: unflatPack,
+    subscribe: (cb) => usePacking.subscribe(cb),
+  })
+  const a = setup.start()
+  const b = pack.start()
+  return () => {
+    a()
+    b()
+  }
+}
