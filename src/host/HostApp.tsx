@@ -15,6 +15,7 @@ import {
   Sparkles,
   Tv,
   Check,
+  ListChecks,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useStore, startHostSync, TEAM_IDS, type ShowView, teamName} from '@/lib/store'
@@ -29,8 +30,10 @@ import { ResultPanel, Section, TeamDot } from './common'
 import { SetupPage } from './Setup'
 import { TeamsPage } from './Teams'
 import { StandingsPage } from './Standings'
+import { PackingPage } from './Packing'
+import { usePacking } from '@/lib/packing'
 
-type Page = 'setup' | 'teams' | 'game' | 'standings'
+type Page = 'setup' | 'teams' | 'game' | 'standings' | 'packing'
 
 const VIEWS: { v: ShowView; label: string; Icon: typeof Tv }[] = [
   { v: 'welcome', label: 'Welcome', Icon: Sparkles },
@@ -46,6 +49,10 @@ export default function HostApp() {
   const [page, setPage] = useState<Page>(() => (useStore.getState().players.length ? 'game' : 'setup'))
   const s = useStore()
   const st = standings(s)
+  const packed = {
+    done: usePacking((p) => p.items.filter((i) => i.done).length),
+    total: usePacking((p) => p.items.length),
+  }
 
   useEffect(() => startHostSync(), [])
   useChaatRelay()
@@ -87,6 +94,13 @@ export default function HostApp() {
             Icon={Trophy}
             label="Standings"
             meta={`${st.played}/${GAMES.length}`}
+          />
+          <NavItem
+            active={page === 'packing'}
+            onClick={() => setPage('packing')}
+            Icon={ListChecks}
+            label="Things to bring"
+            meta={`${packed.done}/${packed.total}`}
           />
           <div className="mb-1.5 mt-5 px-2.5 text-[11px] font-medium text-dust">Games</div>
           {GAMES.map((g, i) => {
@@ -182,6 +196,7 @@ export default function HostApp() {
               {page === 'setup' && <SetupPage onNext={() => setPage('teams')} />}
               {page === 'teams' && <TeamsPage onNext={() => { setPage('game'); goToGame(0) }} />}
               {page === 'standings' && <StandingsPage />}
+              {page === 'packing' && <PackingPage />}
               {page === 'game' && <GamePage />}
             </motion.div>
           </AnimatePresence>
