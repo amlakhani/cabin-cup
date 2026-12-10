@@ -1,40 +1,51 @@
 // Cloud copy of the host's saved setup and packing list, so every device sees the same thing.
-// One private blob per list. Each save carries the revision it was based on; a save from a device
-// that hasn't seen the latest revision is refused (409) and gets the newer copy back instead.
-import { BlobNotFoundError, get, list, put, del } from '@vercel/blob'
+// One row per list in Postgres (Neon). Each save says which revision it started from; the update only
+// happens if the row is still on that revision, so a device that hasn't seen the latest copy is refused
+// (409) and gets the newer copy back to merge with instead.
+import pg from 'pg'
 
 const KEYS = new Set(['cabin-setup', 'trailer-setup', 'cabin-packing', 'trailer-packing'])
 const MAX_BYTES = 900_000
 const KEEP_HISTORY = 20
 // preview deployments get their own space so testing never touches the live copy
 const SPACE = process.env.VERCEL_ENV && process.env.VERCEL_ENV !== 'production' ? `${process.env.VERCEL_ENV}/` : ''
-
-interface Doc {
-  rev: number
-  at: string
-  data: unknown
-}
+const URL_ = process.env.DATABASE_URL || process.env.POSTGRES_URL || ''
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } })
 
-async function read(key: string): Promise<{ doc: Doc } | null> {
-  try {
-    const r = await get(`${SPACE}sync/${key}.json`, { access: 'private', useCache: false })
-    if (!r || r.statusCode !== 200) return null
-    const text = await new Response(r.stream).text()
-    return { doc: JSON.parse(text) as Doc }
-  } catch (e) {
-    if (e instanceof BlobNotFoundError) return null
-    throw e
-  }
+let pool: pg.Pool | null = null
+let ready: Promise<void> | null = null
+function db() {
+  pool ??= new pg.Pool({
+    connectionString: URL_,
+    max: 2,
+    idleTimeoutMillis: 5_000,
+    ssl: /localhost|127\.0\.0\.1|host=\/|sslmode=disable/.test(URL_) ? false : { rejectUnauthorized: false },
+  })
+  ready ??= pool
+    .query(
+      `create table if not exists sync_docs (key text primary key, rev integer not null, at timestamptz not null default now(), data jsonb not null);
+       create table if not exists sync_history (key text not null, rev integer not null, at timestamptz not null default now(), data jsonb not null, primary key (key, rev));`,
+    )
+    .then(() => undefined)
+    .catch((e) => {
+      ready = null
+      throw e
+    })
+  return ready.then(() => pool!)
+}
+
+async function current(p: pg.Pool, key: string) {
+  const r = await p.query<{ rev: number; at: Date; data: unknown }>('select rev, at, data from sync_docs where key = $1', [key])
+  return r.rows[0] ? { rev: r.rows[0].rev, at: r.rows[0].at.toISOString(), data: r.rows[0].data } : { rev: 0, data: null }
 }
 
 export async function GET(req: Request) {
   const key = new URL(req.url).searchParams.get('key') ?? ''
   if (!KEYS.has(key)) return json({ error: 'unknown key' }, 400)
-  const cur = await read(key)
-  return cur ? json(cur.doc) : json({ rev: 0, data: null })
+  if (!URL_) return json({ error: 'cloud save is not set up' }, 503)
+  return json(await current(await db(), SPACE + key))
 }
 
 export async function PUT(req: Request) {
@@ -48,40 +59,34 @@ export async function PUT(req: Request) {
   }
   const key = body.key ?? ''
   if (!KEYS.has(key) || typeof body.baseRev !== 'number' || body.data == null) return json({ error: 'bad request' }, 400)
+  if (!URL_) return json({ error: 'cloud save is not set up' }, 503)
 
-  const cur = await read(key)
-  const curRev = cur?.doc.rev ?? 0
-  if (curRev !== body.baseRev) {
-    console.log(`sync ${key}: refused, device was on rev ${body.baseRev}, cloud is on rev ${curRev}`)
-    return json({ conflict: true, ...(cur?.doc ?? { rev: 0, data: null }) }, 409)
+  const p = await db()
+  const k = SPACE + key
+  const data = JSON.stringify(body.data)
+  // one statement each way, so two devices saving at the same instant can't both win
+  const r =
+    body.baseRev === 0
+      ? await p.query<{ rev: number; at: Date }>(
+          'insert into sync_docs (key, rev, data) values ($1, 1, $2::jsonb) on conflict (key) do nothing returning rev, at',
+          [k, data],
+        )
+      : await p.query<{ rev: number; at: Date }>(
+          'update sync_docs set rev = rev + 1, data = $3::jsonb, at = now() where key = $1 and rev = $2 returning rev, at',
+          [k, body.baseRev, data],
+        )
+  if (!r.rows[0]) {
+    const cur = await current(p, k)
+    console.log(`sync ${key}: refused, device was on rev ${body.baseRev}, cloud is on rev ${cur.rev}`)
+    return json({ conflict: true, ...cur }, 409)
   }
-
-  const doc: Doc = { rev: curRev + 1, at: new Date().toISOString(), data: body.data }
-  const text = JSON.stringify(doc)
-  // the revision check above is what keeps an out-of-date device from overwriting newer changes
-  await put(`${SPACE}sync/${key}.json`, text, {
-    access: 'private',
-    contentType: 'application/json',
-    addRandomSuffix: false,
-    allowOverwrite: true,
-  })
-  console.log(`sync ${key}: saved rev ${doc.rev}`)
-
-  // a dated copy of every save, trimmed to the most recent few
+  const { rev, at } = r.rows[0]
+  console.log(`sync ${key}: saved rev ${rev}`)
   try {
-    await put(`${SPACE}history/${key}/${String(doc.rev).padStart(7, '0')}.json`, text, {
-      access: 'private',
-      contentType: 'application/json',
-      addRandomSuffix: false,
-      allowOverwrite: true,
-    })
-    if (doc.rev % 10 === 0) {
-      const { blobs } = await list({ prefix: `${SPACE}history/${key}/` })
-      const old = blobs.sort((a, b) => a.pathname.localeCompare(b.pathname)).slice(0, -KEEP_HISTORY)
-      if (old.length) await del(old.map((b) => b.url))
-    }
+    await p.query('insert into sync_history (key, rev, data) values ($1, $2, $3::jsonb) on conflict do nothing', [k, rev, data])
+    await p.query('delete from sync_history where key = $1 and rev <= $2', [k, rev - KEEP_HISTORY])
   } catch {
     // history is a bonus; the save itself already went through
   }
-  return json({ rev: doc.rev, at: doc.at })
+  return json({ rev, at: at.toISOString() })
 }

@@ -17,6 +17,16 @@ const setStatus = (status: Status) => {
   if (status === 'updated') calm = setTimeout(() => useCloud.getState().status === 'updated' && useCloud.setState({ status: 'saved' }), 5000)
 }
 const CHECK_EVERY_MS = 10 * 60 * 1000
+/** Hard stop: never more than this many saves a minute from one device, whatever goes wrong. */
+const MAX_SAVES_PER_MIN = 20
+const recentSaves: number[] = []
+function allowSave() {
+  const now = Date.now()
+  while (recentSaves.length && now - recentSaves[0] > 60_000) recentSaves.shift()
+  if (recentSaves.length >= MAX_SAVES_PER_MIN) return false
+  recentSaves.push(now)
+  return true
+}
 
 /* ---------- what syncs ---------- */
 const SETUP_FIELDS: Record<string, string[]> = {
@@ -98,7 +108,8 @@ function merge<T>(spec: Spec<T>, base: T | null, local: T, remote: T): T {
 }
 
 function syncer<T>(spec: Spec<T>) {
-  const metaKey = `cloud-${spec.key}`
+  // cloud2: the Postgres-backed save (the earlier file store's revision numbers don't carry over)
+  const metaKey = `cloud2-${spec.key}`
   type Meta = { rev: number; base: T | null }
   const loadMeta = (): Meta => {
     try {
@@ -169,6 +180,10 @@ function syncer<T>(spec: Spec<T>) {
   async function push() {
     if (busy) {
       again = true
+      return
+    }
+    if (!allowSave()) {
+      setStatus('retry')
       return
     }
     busy = true
