@@ -222,15 +222,16 @@ function CloudStatus() {
     loading: 'Checking for changes…',
     saving: 'Saving to the cloud…',
     saved: 'Saved to the cloud',
-    updated: 'Updated from another device',
+    updated: 'Got changes from another device',
     offline: 'Offline. Saved on this device; syncs when back online',
+    retry: 'Couldn’t save just now. Saved on this device; press Sync now to try again',
   }[status]
-  const Icon = status === 'offline' ? CloudOff : busy ? RefreshCw : Cloud
+  const Icon = status === 'offline' || status === 'retry' ? CloudOff : busy ? RefreshCw : Cloud
   const when = checkedAt ? new Date(checkedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : null
   return (
     <div
       role="status"
-      className={cn('mx-3 mb-2 rounded-[10px] px-2.5 py-2 text-[12px] leading-snug', status === 'offline' ? 'bg-warn/10 text-warn' : 'text-dust')}
+      className={cn('mx-3 mb-2 rounded-[10px] px-2.5 py-2 text-[12px] leading-snug', status === 'offline' || status === 'retry' ? 'bg-warn/10 text-warn' : 'text-dust')}
     >
       <div className="flex items-start gap-2">
         <Icon className={cn('mt-px size-3.5 shrink-0', busy && 'animate-spin', status === 'saved' && 'text-ok')} />

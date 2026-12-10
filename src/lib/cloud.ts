@@ -7,9 +7,15 @@ import { EVENT } from '@/lib/event'
 import { backupNow, makeSetlist, shuffle, useStore, type AppState } from '@/lib/store'
 import { SUGGESTED, renameGroups, usePacking, type PackItem } from '@/lib/packing'
 
-type Status = 'idle' | 'loading' | 'saving' | 'saved' | 'offline' | 'updated'
+type Status = 'idle' | 'loading' | 'saving' | 'saved' | 'offline' | 'updated' | 'retry'
 export const useCloud = create<{ status: Status; at: number | null; checkedAt: number | null }>(() => ({ status: 'idle', at: null, checkedAt: null }))
-const setStatus = (status: Status) => useCloud.setState({ status, at: Date.now() })
+let calm: ReturnType<typeof setTimeout> | null = null
+const setStatus = (status: Status) => {
+  useCloud.setState({ status, at: Date.now() })
+  // "updated" is a one-off notice: it settles back to "saved" after a few seconds
+  if (calm) clearTimeout(calm)
+  if (status === 'updated') calm = setTimeout(() => useCloud.getState().status === 'updated' && useCloud.setState({ status: 'saved' }), 5000)
+}
 const CHECK_EVERY_MS = 10 * 60 * 1000
 
 /* ---------- what syncs ---------- */
@@ -115,6 +121,8 @@ function syncer<T>(spec: Spec<T>) {
   let timer: ReturnType<typeof setTimeout> | null = null
   let busy = false
   let again = false
+  /** refused saves in a row; after a few, stop and wait for the next check instead of retrying */
+  let refused = 0
 
   /** Bring in the cloud's copy, keeping any edits this device made since it last synced. */
   const takeRemote = (rev: number, remote: T) => {
@@ -126,7 +134,7 @@ function syncer<T>(spec: Spec<T>) {
     if (!same(spec.flat(merged), spec.flat(local))) spec.apply(merged)
     meta = { rev, base: remote }
     saveMeta()
-    setStatus(wasSynced ? 'updated' : 'saved')
+    setStatus(wasSynced && !hadEdits ? 'updated' : 'saved')
     if (hadEdits && !same(spec.flat(merged), spec.flat(remote))) schedule(200) // send our part back up
   }
 
@@ -175,6 +183,13 @@ function syncer<T>(spec: Spec<T>) {
       if (r.status === 409) {
         // another device saved first: merge its changes with ours, then send the result
         const remote = (await r.json()) as { rev: number; data: T | null }
+        if (++refused > 2) {
+          // something's off; don't loop. The next check (Sync now, or in 10 minutes) tries again.
+          if (remote.data && remote.rev > meta.rev) meta = { rev: remote.rev, base: meta.base }
+          saveMeta()
+          setStatus('retry')
+          return
+        }
         if (remote.data) takeRemote(remote.rev, remote.data)
         else {
           meta = { rev: remote.rev, base: null }
@@ -182,6 +197,7 @@ function syncer<T>(spec: Spec<T>) {
         }
       } else if (r.ok) {
         const { rev } = (await r.json()) as { rev: number }
+        refused = 0
         meta = { rev, base: data }
         saveMeta()
         setStatus('saved')
@@ -193,7 +209,7 @@ function syncer<T>(spec: Spec<T>) {
       if (again) {
         again = false
         schedule()
-      } else if (useCloud.getState().status !== 'offline' && (meta.base == null ? false : dirty())) schedule()
+      } else if (!['offline', 'retry'].includes(useCloud.getState().status) && (meta.base == null ? false : dirty())) schedule()
     }
   }
 
@@ -210,21 +226,29 @@ function syncer<T>(spec: Spec<T>) {
     /** Check the cloud now, unless a save is already on its way. */
     async check() {
       if (busy || timer) return
+      refused = 0
       await pull()
     },
     start() {
       void pull(true)
+      // the game store changes many times a second while a timer runs; look at the setup at most every half second
+      let look: ReturnType<typeof setTimeout> | null = null
       const unsub = spec.subscribe(() => {
-        const h = hashOf(spec.read())
-        if (h === lastHash) return
-        lastHash = h
-        if (meta.base == null ? spec.hasContent(spec.read()) : h !== hashOf(meta.base)) schedule()
+        if (look) return
+        look = setTimeout(() => {
+          look = null
+          const h = hashOf(spec.read())
+          if (h === lastHash) return
+          lastHash = h
+          if (meta.base == null ? spec.hasContent(spec.read()) : h !== hashOf(meta.base)) schedule()
+        }, 500)
       })
       // back online after a dropout: send anything saved while offline
       const onOnline = () => !busy && !timer && void pull()
       window.addEventListener('online', onOnline)
       return () => {
         unsub()
+        if (look) clearTimeout(look)
         window.removeEventListener('online', onOnline)
       }
     },

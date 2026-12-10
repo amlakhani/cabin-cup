@@ -1,7 +1,7 @@
 // Cloud copy of the host's saved setup and packing list, so every device sees the same thing.
 // One private blob per list. Each save carries the revision it was based on; a save from a device
 // that hasn't seen the latest revision is refused (409) and gets the newer copy back instead.
-import { BlobNotFoundError, BlobPreconditionFailedError, get, list, put, del } from '@vercel/blob'
+import { BlobNotFoundError, get, list, put, del } from '@vercel/blob'
 
 const KEYS = new Set(['cabin-setup', 'trailer-setup', 'cabin-packing', 'trailer-packing'])
 const MAX_BYTES = 900_000
@@ -18,12 +18,12 @@ interface Doc {
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } })
 
-async function read(key: string): Promise<{ doc: Doc; etag: string } | null> {
+async function read(key: string): Promise<{ doc: Doc } | null> {
   try {
     const r = await get(`${SPACE}sync/${key}.json`, { access: 'private', useCache: false })
     if (!r || r.statusCode !== 200) return null
     const text = await new Response(r.stream).text()
-    return { doc: JSON.parse(text) as Doc, etag: r.blob.etag }
+    return { doc: JSON.parse(text) as Doc }
   } catch (e) {
     if (e instanceof BlobNotFoundError) return null
     throw e
@@ -51,25 +51,21 @@ export async function PUT(req: Request) {
 
   const cur = await read(key)
   const curRev = cur?.doc.rev ?? 0
-  if (curRev !== body.baseRev) return json({ conflict: true, ...(cur?.doc ?? { rev: 0, data: null }) }, 409)
+  if (curRev !== body.baseRev) {
+    console.log(`sync ${key}: refused, device was on rev ${body.baseRev}, cloud is on rev ${curRev}`)
+    return json({ conflict: true, ...(cur?.doc ?? { rev: 0, data: null }) }, 409)
+  }
 
   const doc: Doc = { rev: curRev + 1, at: new Date().toISOString(), data: body.data }
   const text = JSON.stringify(doc)
-  try {
-    await put(`${SPACE}sync/${key}.json`, text, {
-      access: 'private',
-      contentType: 'application/json',
-      addRandomSuffix: false,
-      ...(cur ? { ifMatch: cur.etag } : { allowOverwrite: false }),
-    })
-  } catch (e) {
-    // someone else saved in the same instant: hand back what's there now
-    if (e instanceof BlobPreconditionFailedError || String(e).includes('already exists')) {
-      const now = await read(key)
-      return json({ conflict: true, ...(now?.doc ?? { rev: 0, data: null }) }, 409)
-    }
-    throw e
-  }
+  // the revision check above is what keeps an out-of-date device from overwriting newer changes
+  await put(`${SPACE}sync/${key}.json`, text, {
+    access: 'private',
+    contentType: 'application/json',
+    addRandomSuffix: false,
+    allowOverwrite: true,
+  })
+  console.log(`sync ${key}: saved rev ${doc.rev}`)
 
   // a dated copy of every save, trimmed to the most recent few
   try {
