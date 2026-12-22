@@ -18,6 +18,8 @@ import {
   Cloud,
   CloudOff,
   RefreshCw,
+  Menu,
+  X,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useStore, startHostSync, TEAM_IDS, type ShowView, teamName} from '@/lib/store'
@@ -49,13 +51,9 @@ const VIEWS: { v: ShowView; label: string; Icon: typeof Tv }[] = [
 
 export default function HostApp() {
   const [page, setPage] = useState<Page>(() => (useStore.getState().players.length ? 'game' : 'setup'))
+  const [menu, setMenu] = useState(false)
+  const wide = useWide()
   const s = useStore()
-  const st = standings(s)
-  const packed = {
-    done: usePacking((p) => p.items.filter((i) => i.done).length),
-    total: usePacking((p) => p.items.length),
-  }
-
   useEffect(() => startHostSync(), [])
   useEffect(() => startCloudSync(), [])
 
@@ -74,119 +72,121 @@ export default function HostApp() {
 
   return (
     <div className="flex min-h-dvh bg-night text-cream">
-      {/* sidebar */}
-      <aside className="sticky top-0 flex h-dvh w-[264px] shrink-0 flex-col border-r border-line bg-ink">
-        <div className="px-5 pb-4 pt-5">
-          <div className="font-display text-[19px] font-semibold tracking-[-0.025em]">{s.settings.title}</div>
-          <div className="text-xs text-dust">Host controls</div>
-        </div>
-        <nav className="flex-1 overflow-y-auto px-3 pb-4">
-          <NavItem active={page === 'setup'} onClick={() => setPage('setup')} Icon={Settings2} label="Event setup" />
-          <NavItem
-            active={page === 'teams'}
-            onClick={() => setPage('teams')}
-            Icon={Users}
-            label="Roster & teams"
-            meta={`${s.players.length}`}
-          />
-          <NavItem
-            active={page === 'standings'}
-            onClick={() => setPage('standings')}
-            Icon={Trophy}
-            label="Standings"
-            meta={`${st.played}/${GAMES.length}`}
-          />
-          <NavItem
-            active={page === 'packing'}
-            onClick={() => setPage('packing')}
-            Icon={ListChecks}
-            label="Things to bring"
-            meta={`${packed.done}/${packed.total}`}
-          />
-          <div className="mb-1.5 mt-5 px-2.5 text-[11px] font-medium text-dust">Games</div>
-          {GAMES.map((g, i) => {
-            const done = !!s.games[i].result
-            const active = page === 'game' && s.current === i
-            return (
-              <button
-                key={g.id}
-                onClick={() => {
-                  setPage('game')
-                  if (s.current !== i) goToGame(i)
-                }}
-                className={cn(
-                  'press group relative flex w-full items-center gap-3 rounded-[11px] px-2.5 py-2 text-left text-[14px]',
-                  active ? 'text-cream' : 'text-sand hover:bg-raised/60 hover:text-cream',
-                )}
+      {/* sidebar on wide screens, slide-out menu on phones */}
+      {wide ? (
+        <aside className="sticky top-0 flex h-dvh w-[264px] shrink-0 flex-col border-r border-line bg-ink">
+          <SideNav page={page} go={setPage} />
+        </aside>
+      ) : (
+        <AnimatePresence>
+          {menu && (
+            <>
+              <motion.div
+                key="scrim"
+                className="fixed inset-0 z-40 bg-night/60 backdrop-blur-[2px]"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                onClick={() => setMenu(false)}
+              />
+              <motion.aside
+                key="drawer"
+                className="fixed inset-y-0 left-0 z-50 flex w-[min(300px,86vw)] flex-col border-r border-line bg-ink shadow-2xl"
+                initial={{ x: '-100%' }}
+                animate={{ x: 0 }}
+                exit={{ x: '-100%' }}
+                transition={{ type: 'spring', stiffness: 420, damping: 40 }}
+                aria-label="Menu"
               >
-                {active && <ActiveCard />}
-                <span
-                  className={cn(
-                    'relative flex size-6 shrink-0 items-center justify-center rounded-[8px] border font-display text-[12px] font-semibold',
-                    done ? 'border-transparent bg-ok/15 text-ok' : active ? 'border-transparent pear shadow-[inset_0_-2px_0_var(--color-pear-deep)]' : 'border-transparent stock text-dust',
-                  )}
+                <button
+                  onClick={() => setMenu(false)}
+                  className="press absolute right-3 top-4 flex size-9 items-center justify-center rounded-[10px] text-sand hover:bg-raised"
+                  aria-label="Close menu"
                 >
-                  {done ? <Check className="size-3.5" /> : g.number}
-                </span>
-                <span className="relative truncate">{g.short}</span>
-                {s.current === i && <span className="relative ml-auto flex items-center gap-1 text-[11px] font-medium text-dust" aria-label="On TV"><Tv className="size-3.5" /></span>}
-              </button>
-            )
-          })}
-        </nav>
-        <CloudStatus />
-        <div className="border-t border-line p-3">
-          <div className="grid gap-1.5">
-            {st.order.map((t) => (
-              <div key={t} className="flex items-center justify-between px-2 text-[13px]">
-                <span className="flex items-center gap-2 text-sand">
-                  <TeamDot t={t} /> {teamName(s.teams, t)}
-                </span>
-                <span className="font-display font-semibold tabular-nums">{st.totals[t]}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </aside>
+                  <X className="size-5" />
+                </button>
+                <SideNav
+                  page={page}
+                  go={(p) => {
+                    setPage(p)
+                    setMenu(false)
+                  }}
+                />
+              </motion.aside>
+            </>
+          )}
+        </AnimatePresence>
+      )}
 
       {/* main */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex flex-wrap items-center gap-3 border-b border-line bg-night/90 px-6 py-3 backdrop-blur-md">
-          <span className="flex items-center gap-2 text-[13px] text-dust">
-            <Tv className="size-4" /> TV shows
-          </span>
-          <div className="flex flex-wrap gap-1 rounded-[11px] bg-ink shadow-[inset_0_1px_3px_oklch(20%_0.014_255/0.09)] p-1">
-            {VIEWS.map(({ v, label, Icon }) => (
+        <header className="sticky top-0 z-20 border-b border-line bg-night/90 backdrop-blur-md">
+          {!wide && (
+            <div className="flex items-center gap-2 px-3 pt-2.5">
               <button
-                key={v}
-                onClick={() => setView(v)}
-                className={cn(
-                  'press relative flex h-8 items-center gap-1.5 rounded-[10px] px-2.5 text-[13px] font-medium',
-                  s.view === v ? 'text-night' : 'text-sand hover:text-cream',
-                )}
+                onClick={() => setMenu(true)}
+                className="press flex size-10 shrink-0 items-center justify-center rounded-[11px] text-cream hover:bg-raised"
+                aria-label="Open menu"
               >
-                {s.view === v && (
-                  <motion.span
-                    layoutId="tv-view-on"
-                    className="absolute inset-0 rounded-[10px] bg-cream"
-                    transition={{ type: 'spring', stiffness: 500, damping: 34 }}
-                  />
-                )}
-                <Icon className="relative size-3.5" /> <span className="relative">{label}</span>
+                <Menu className="size-5" />
               </button>
-            ))}
-          </div>
-          <div className="ml-auto flex items-center gap-2">
-            <Button size="sm" variant="ghost" onClick={() => useStore.getState().undo()} title="Undo (Ctrl/⌘+Z)">
-              <Undo2 /> Undo
-            </Button>
-            <Button size="sm" variant="primary" onClick={openTv}>
-              <MonitorPlay /> Open TV window
-            </Button>
+              <div className="min-w-0 flex-1">
+                <div className="truncate font-display text-[16px] font-semibold tracking-[-0.02em]">{pageTitle(page, s.current)}</div>
+                <div className="truncate text-[11px] text-dust">{s.settings.title}</div>
+              </div>
+              <Button size="sm" variant="ghost" onClick={() => useStore.getState().undo()} aria-label="Undo">
+                <Undo2 />
+              </Button>
+            </div>
+          )}
+          <div className={cn('flex items-center gap-3', wide ? 'flex-wrap px-6 py-3' : 'px-3 pb-2.5 pt-2')}>
+            {wide && (
+              <span className="flex items-center gap-2 text-[13px] text-dust">
+                <Tv className="size-4" /> TV shows
+              </span>
+            )}
+            <div
+              className={cn(
+                'flex gap-1 rounded-[11px] bg-ink p-1 shadow-[inset_0_1px_3px_oklch(20%_0.014_255/0.09)]',
+                wide ? 'flex-wrap' : 'no-scrollbar -mx-0.5 min-w-0 flex-1 overflow-x-auto',
+              )}
+              aria-label="What the TV shows"
+            >
+              {!wide && <Tv className="mx-1.5 my-auto size-4 shrink-0 text-dust" aria-hidden />}
+              {VIEWS.map(({ v, label, Icon }) => (
+                <button
+                  key={v}
+                  onClick={() => setView(v)}
+                  className={cn(
+                    'press relative flex h-8 shrink-0 items-center gap-1.5 rounded-[10px] px-2.5 text-[13px] font-medium',
+                    s.view === v ? 'text-night' : 'text-sand hover:text-cream',
+                  )}
+                >
+                  {s.view === v && (
+                    <motion.span
+                      layoutId="tv-view-on"
+                      className="absolute inset-0 rounded-[10px] bg-cream"
+                      transition={{ type: 'spring', stiffness: 500, damping: 34 }}
+                    />
+                  )}
+                  <Icon className="relative size-3.5" /> <span className="relative">{label}</span>
+                </button>
+              ))}
+            </div>
+            {wide && (
+              <div className="ml-auto flex items-center gap-2">
+                <Button size="sm" variant="ghost" onClick={() => useStore.getState().undo()} title="Undo (Ctrl/⌘+Z)">
+                  <Undo2 /> Undo
+                </Button>
+                <Button size="sm" variant="primary" onClick={openTv}>
+                  <MonitorPlay /> Open TV window
+                </Button>
+              </div>
+            )}
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-[1040px] flex-1 px-6 py-6">
+        <main className="mx-auto w-full max-w-[1040px] flex-1 px-4 py-5 sm:px-6 sm:py-6">
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={page === 'game' ? `game-${s.current}` : page}
@@ -205,6 +205,91 @@ export default function HostApp() {
         </main>
       </div>
     </div>
+  )
+}
+
+/** Pages, games, cloud status and the scoreboard. Lives in the sidebar, or in the phone menu. */
+function SideNav({ page, go }: { page: Page; go: (p: Page) => void }) {
+  const s = useStore()
+  const st = standings(s)
+  const packed = {
+    done: usePacking((p) => p.items.filter((i) => i.done).length),
+    total: usePacking((p) => p.items.length),
+  }
+  return (
+    <>
+        <div className="px-5 pb-4 pt-5">
+        <div className="font-display text-[19px] font-semibold tracking-[-0.025em]">{s.settings.title}</div>
+        <div className="text-xs text-dust">Host controls</div>
+      </div>
+      <nav className="flex-1 overflow-y-auto px-3 pb-4">
+        <NavItem active={page === 'setup'} onClick={() => go('setup')} Icon={Settings2} label="Event setup" />
+        <NavItem
+          active={page === 'teams'}
+          onClick={() => go('teams')}
+          Icon={Users}
+          label="Roster & teams"
+          meta={`${s.players.length}`}
+        />
+        <NavItem
+          active={page === 'standings'}
+          onClick={() => go('standings')}
+          Icon={Trophy}
+          label="Standings"
+          meta={`${st.played}/${GAMES.length}`}
+        />
+        <NavItem
+          active={page === 'packing'}
+          onClick={() => go('packing')}
+          Icon={ListChecks}
+          label="Things to bring"
+          meta={`${packed.done}/${packed.total}`}
+        />
+        <div className="mb-1.5 mt-5 px-2.5 text-[11px] font-medium text-dust">Games</div>
+        {GAMES.map((g, i) => {
+          const done = !!s.games[i].result
+          const active = page === 'game' && s.current === i
+          return (
+            <button
+              key={g.id}
+              onClick={() => {
+                go('game')
+                if (s.current !== i) goToGame(i)
+              }}
+              className={cn(
+                'press group relative flex w-full items-center gap-3 rounded-[11px] px-2.5 py-2 text-left text-[14px]',
+                active ? 'text-cream' : 'text-sand hover:bg-raised/60 hover:text-cream',
+              )}
+            >
+              {active && <ActiveCard />}
+              <span
+                className={cn(
+                  'relative flex size-6 shrink-0 items-center justify-center rounded-[8px] border font-display text-[12px] font-semibold',
+                  done ? 'border-transparent bg-ok/15 text-ok' : active ? 'border-transparent pear shadow-[inset_0_-2px_0_var(--color-pear-deep)]' : 'border-transparent stock text-dust',
+                )}
+              >
+                {done ? <Check className="size-3.5" /> : g.number}
+              </span>
+              <span className="relative truncate">{g.short}</span>
+              {s.current === i && <span className="relative ml-auto flex items-center gap-1 text-[11px] font-medium text-dust" aria-label="On TV"><Tv className="size-3.5" /></span>}
+            </button>
+          )
+        })}
+      </nav>
+      <CloudStatus />
+      <div className="border-t border-line p-3">
+        <div className="grid gap-1.5">
+          {st.order.map((t) => (
+            <div key={t} className="flex items-center justify-between px-2 text-[13px]">
+              <span className="flex items-center gap-2 text-sand">
+                <TeamDot t={t} /> {teamName(s.teams, t)}
+              </span>
+              <span className="font-display font-semibold tabular-nums">{st.totals[t]}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </>
   )
 }
 
@@ -246,6 +331,24 @@ function CloudStatus() {
       </div>
     </div>
   )
+}
+
+/** True on screens wide enough for the sidebar (laptops, the host's usual screen). */
+function useWide() {
+  const q = '(min-width: 1024px)'
+  const [wide, setWide] = useState(() => window.matchMedia(q).matches)
+  useEffect(() => {
+    const m = window.matchMedia(q)
+    const on = () => setWide(m.matches)
+    m.addEventListener('change', on)
+    return () => m.removeEventListener('change', on)
+  }, [])
+  return wide
+}
+
+function pageTitle(page: Page, current: number) {
+  if (page === 'game') return `${GAMES[current].number}. ${GAMES[current].short}`
+  return { setup: 'Event setup', teams: 'Roster & teams', standings: 'Standings', packing: 'Things to bring' }[page]
 }
 
 /** The card that slides between sidebar items as you move around. */
@@ -295,13 +398,13 @@ function GamePage() {
   const teams = useStore((s) => s.teams)
   const def = GAMES[i]
   return (
-    <div className="grid gap-5">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <div className="text-[13px] text-dust">
             Game {def.number} of {GAMES.length}, {def.skills.join(' + ')}
           </div>
-          <h1 className="mt-1 font-display text-[34px] font-semibold tracking-[-0.03em]">{def.title}</h1>
+          <h1 className="mt-1 font-display text-[28px] font-semibold leading-[1.1] tracking-[-0.03em] sm:text-[34px]">{def.title}</h1>
           <p className="mt-1 text-sm text-sand">{def.format}</p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -314,11 +417,11 @@ function GamePage() {
         </div>
       </div>
 
-      <div className="grid items-start gap-5 lg:grid-cols-[1fr_340px]">
-        <div className="grid gap-5">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="grid min-w-0 gap-5">
           <ControllerFor index={i} />
         </div>
-        <div className="grid gap-5 lg:sticky lg:top-[76px]">
+        <div className="grid min-w-0 gap-5 lg:sticky lg:top-[76px]">
           <ResultPanel index={i} />
           <Section title="Quick notes">
             <ul className="grid gap-1.5 text-[13px] leading-relaxed text-sand">
@@ -337,7 +440,7 @@ function GamePage() {
         </div>
       </div>
 
-      <div className="flex items-center justify-between border-t border-line pt-5">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-5">
         <Button variant="ghost" disabled={i === 0} onClick={() => goToGame(i - 1)}>
           <ChevronLeft /> Previous
         </Button>
@@ -347,8 +450,8 @@ function GamePage() {
           </Button>
         )}
         {i < GAMES.length - 1 ? (
-          <Button variant={result ? 'primary' : 'secondary'} size="lg" onClick={() => goToGame(i + 1)}>
-            Next: {GAMES[i + 1].short} <ChevronRight />
+          <Button variant={result ? 'primary' : 'secondary'} size="lg" className="ml-auto max-w-full" onClick={() => goToGame(i + 1)}>
+            <span className="truncate">Next: {GAMES[i + 1].short}</span> <ChevronRight />
           </Button>
         ) : (
           <Button variant="primary" size="lg" disabled={!result} onClick={() => setView('champion')}>

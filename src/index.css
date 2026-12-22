@@ -191,3 +191,11 @@
 @keyframes pop-in {
   from { opacity: 0; transform: translate(-50%, -48%) scale(0.97); }
 }
+
+/* Sideways-scrolling rows on phones, without a scrollbar. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}

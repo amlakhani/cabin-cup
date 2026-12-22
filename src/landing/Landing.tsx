@@ -118,14 +118,14 @@ function TeamMat({ points }: { points: [number, number, number] }) {
         initial={{ opacity: 0, x: 60, rotate: 3 }}
         animate={{ opacity: 1, x: 0, rotate: -1 }}
         transition={{ type: 'spring', stiffness: 160, damping: 20, delay: 0.1 }}
-        className="sugar torn relative rounded-[28px] px-5 pb-7 pt-8 shadow-paper sm:px-8 sm:pb-9 sm:pt-10"
+        className="sugar torn relative rounded-[28px] px-3.5 pb-7 pt-8 shadow-paper min-[400px]:px-5 sm:px-8 sm:pb-9 sm:pt-10"
       >
         <div className="rotate-[1deg]">
-          <div className="mb-4 flex items-baseline justify-between text-[15px] text-sand">
+          <div className="mb-4 flex items-baseline justify-between px-1 text-[15px] text-sand">
             <span>The teams</span>
             <span>8 players each</span>
           </div>
-          <div className="grid grid-cols-3 gap-3 sm:gap-4">
+          <div className="grid grid-cols-3 gap-2 min-[400px]:gap-3 sm:gap-4">
             {TEAM_IDS.map((t, i) => (
               <Dealt
                 key={t}
@@ -135,10 +135,10 @@ function TeamMat({ points }: { points: [number, number, number] }) {
                 from={i % 2 ? 1 : -1}
                 whileHover={{ y: -8, rotate: 0, scale: 1.03, transition: { type: 'spring', stiffness: 400, damping: 18 } }}
                 whileTap={{ scale: 0.98 }}
-                className="sheet flex min-h-[190px] cursor-default flex-col gap-2.5 rounded-[20px] p-3.5 sm:min-h-[220px] sm:p-4"
+                className="sheet flex min-h-[190px] min-w-0 cursor-default flex-col gap-2.5 rounded-[18px] p-2.5 min-[400px]:p-3.5 sm:min-h-[220px] sm:rounded-[20px] sm:p-4"
               >
                 <div className="h-14 rounded-[14px] sm:h-16" style={{ background: COLORS[teams[t].color].hex }} />
-                <b className="font-display text-[17px] font-semibold leading-[1.1] tracking-[-0.02em] sm:text-[21px]">{teamName(teams, t).replace(/^Team (?!\d)/, '')}</b>
+                <b className="font-display text-[13px] font-semibold leading-[1.1] tracking-[-0.02em] [overflow-wrap:anywhere] min-[380px]:text-[15px] min-[420px]:text-[17px] sm:text-[21px]">{teamName(teams, t).replace(/^Team (?!\d)/, '')}</b>
                 {teams[t].name.trim() && <span className="mt-auto text-[14px] text-dust">Team {i + 1}</span>}
               </Dealt>
             ))}
@@ -150,9 +150,9 @@ function TeamMat({ points }: { points: [number, number, number] }) {
             className="pear mt-5 grid origin-left grid-cols-3 rounded-[20px] px-5 py-4"
           >
             {places.map((p, i) => (
-              <div key={p} className="text-[14px] text-sand">
+              <div key={p} className="text-[13px] leading-tight text-sand sm:text-[14px]">
                 <strong className="block font-display text-[clamp(2rem,4vw,2.8rem)] font-semibold leading-none tracking-[-0.03em] text-cream">{points[i]}</strong>
-                points for {p}
+                <span className="hidden sm:inline">points </span>for {p}
               </div>
             ))}
           </motion.div>

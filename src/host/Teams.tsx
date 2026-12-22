@@ -28,9 +28,9 @@ export function TeamsPage({ onNext }: { onNext: () => void }) {
   }
 
   return (
-    <div className="grid gap-5">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
       <div>
-        <h1 className="font-display text-[34px] font-semibold tracking-[-0.03em]">Roster &amp; teams</h1>
+        <h1 className="font-display text-[28px] font-semibold leading-[1.1] tracking-[-0.03em] sm:text-[34px]">Roster &amp; teams</h1>
         <p className="mt-1 text-sm text-sand">
           Add everyone, shuffle into {TEAM_WORD} teams, then fine-tune. Tap two players on different teams to swap them.
         </p>

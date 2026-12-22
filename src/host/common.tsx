@@ -35,10 +35,10 @@ export function Section({
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ type: 'spring', stiffness: 260, damping: 26 }}
-      className={cn('rounded-[20px] sheet p-5', className)}
+      className={cn('min-w-0 rounded-[20px] sheet p-4 sm:p-5', className)}
     >
-      <header className="mb-4 flex items-start justify-between gap-4">
-        <div>
+      <header className="mb-4 flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+        <div className="min-w-0 flex-1 basis-[200px]">
           <h2 className="font-display text-[17px] font-semibold tracking-[-0.015em]">{title}</h2>
           {hint && <p className="mt-1 text-[13px] leading-relaxed text-dust">{hint}</p>}
         </div>
@@ -183,11 +183,11 @@ export function TeamScoreRow({
 }) {
   const team = useTeam(t)
   return (
-    <div className="flex items-center justify-between gap-4 rounded-[12px] bg-ink shadow-[inset_0_1px_3px_oklch(20%_0.014_255/0.09)] px-4 py-3">
-      <div className="flex items-center gap-3">
-        <span className="size-3.5 rounded-[5px]" style={{ background: team.hex }} />
-        <div>
-          <div className="font-display text-lg font-semibold tracking-[-0.015em]">{team.name}</div>
+    <div className="flex items-center justify-between gap-3 rounded-[12px] bg-ink shadow-[inset_0_1px_3px_oklch(20%_0.014_255/0.09)] px-3.5 py-3 sm:gap-4 sm:px-4">
+      <div className="flex min-w-0 items-center gap-3">
+        <span className="size-3.5 shrink-0 rounded-[5px]" style={{ background: team.hex }} />
+        <div className="min-w-0">
+          <div className="font-display text-[16px] font-semibold leading-tight tracking-[-0.015em] sm:text-lg">{team.name}</div>
           {unit && <div className="text-xs text-dust">{unit}</div>}
         </div>
       </div>

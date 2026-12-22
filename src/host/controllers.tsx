@@ -93,7 +93,7 @@ export function HeatsController({ index }: { index: number }) {
           </div>
         }
       >
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid gap-2 sm:grid-cols-3">
           {d.heats.map((h, i) => (
             <button
               key={i}
@@ -227,7 +227,7 @@ export function MemoryController({ index }: { index: number }) {
   return (
     <>
       <Section title="Board" hint="Play all three boards in order. Study time starts at 30, 45 and 60 seconds; change it before you show a board.">
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-3 gap-2 sm:gap-3">
           {BOARDS.map((b, i) => (
             <button
               key={b.id}
@@ -239,13 +239,13 @@ export function MemoryController({ index }: { index: number }) {
                 })
               }
               className={cn(
-                'press overflow-hidden rounded-[12px] border text-left disabled:opacity-50',
+                'press min-w-0 overflow-hidden rounded-[12px] border text-left disabled:opacity-50',
                 d.board === i ? 'border-transparent shadow-[0_0_0_3px_var(--color-pear-deep)]' : 'border-line hover:border-line-strong',
               )}
             >
               <img src={b.src} alt="" className="aspect-[16/9] w-full object-cover" />
-              <div className="flex items-center justify-between px-3 py-2 text-sm">
-                <span className="font-medium">
+              <div className="flex flex-wrap items-center justify-between gap-x-2 px-2.5 py-2 text-[13px] sm:px-3 sm:text-sm">
+                <span className="font-medium leading-tight">
                   {i + 1}. {b.label}
                 </span>
                 <span className="flex items-center gap-1 text-xs text-dust">
@@ -430,7 +430,7 @@ export function TTTController({ index }: { index: number }) {
   return (
     <>
       <Section title="Series" hint="Every pairing plays best of three. Draws are replayed.">
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid gap-2 sm:grid-cols-3">
           {d.series.map((x, i) => {
             const ww = seriesWins(x)
             return (
@@ -1008,7 +1008,7 @@ export function CharadesController({ index }: { index: number }) {
           </Dialog>
         }
       >
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid gap-2 sm:grid-cols-3">
           {d.turns.map((t, i) => (
             <div
               key={i}

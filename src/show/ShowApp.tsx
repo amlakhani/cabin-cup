@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { Maximize } from 'lucide-react'
+import { Maximize, RotateCcw } from 'lucide-react'
+import { cn } from '@/lib/utils'
 import { useStore, startShowSync, COLORS } from '@/lib/store'
 import { PlayView } from './play'
 import { WelcomeView, TeamsView, RulesView, ResultView, StandingsView, ChampionView } from './views'
@@ -48,8 +49,14 @@ export default function ShowApp() {
   const chrome = view !== 'welcome' && view !== 'champion'
   const key = view === 'rules' || view === 'play' || view === 'result' ? `${view}-${current}` : view
 
-  return (
-    <div className="grain-glow relative h-dvh w-screen overflow-hidden text-cream" onDoubleClick={toggleFullscreen}>
+  // On a portrait phone, show the TV in a 16:9 frame instead of squeezing it.
+  const portrait = usePortrait()
+
+  const stage = (
+    <div
+      className={cn('grain-glow relative overflow-hidden text-cream', portrait ? 'aspect-video w-screen' : 'h-dvh w-screen')}
+      onDoubleClick={toggleFullscreen}
+    >
       {/* team-colored spotlight that breathes in on each score */}
       <AnimatePresence>
         {glow && (
@@ -104,6 +111,28 @@ export default function ShowApp() {
       </AnimatePresence>
     </div>
   )
+
+  if (!portrait) return stage
+  return (
+    <div className="flex h-dvh w-screen flex-col items-center justify-center gap-4 bg-night">
+      {stage}
+      <p className="flex items-center gap-2 px-6 text-center text-[13px] text-dust">
+        <RotateCcw className="size-4 shrink-0" /> Turn your phone sideways for the full TV view.
+      </p>
+    </div>
+  )
+}
+
+function usePortrait() {
+  const q = '(orientation: portrait) and (max-width: 900px)'
+  const [p, setP] = useState(() => window.matchMedia(q).matches)
+  useEffect(() => {
+    const m = window.matchMedia(q)
+    const on = () => setP(m.matches)
+    m.addEventListener('change', on)
+    return () => m.removeEventListener('change', on)
+  }, [])
+  return p
 }
 
 function toggleFullscreen() {
