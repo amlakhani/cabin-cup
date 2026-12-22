@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { useChaatRelay } from './chaat'
 import { AnimatePresence, motion } from 'motion/react'
 import {
   Users,
@@ -26,8 +25,7 @@ import { GAMES } from '@/lib/games'
 import { goToGame, setView, resetGame } from '@/lib/actions'
 import { standings } from '@/lib/scoring'
 import { cn } from '@/lib/utils'
-import { BASE, EVENT } from '@/lib/event'
-import { EventTabs } from '@/components/EventTabs'
+import { BASE } from '@/lib/event'
 import { ControllerFor } from './controllers'
 import { ResultPanel, Section, TeamDot } from './common'
 import { SetupPage } from './Setup'
@@ -60,7 +58,6 @@ export default function HostApp() {
 
   useEffect(() => startHostSync(), [])
   useEffect(() => startCloudSync(), [])
-  useChaatRelay()
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -73,7 +70,7 @@ export default function HostApp() {
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
-  const openTv = () => window.open(`${BASE}/show`, `family-cup-tv-${EVENT}`, 'popup,width=1280,height=720')
+  const openTv = () => window.open(`${BASE}/show`, 'family-cup-tv-cabin', 'popup,width=1280,height=720')
 
   return (
     <div className="flex min-h-dvh bg-night text-cream">
@@ -82,7 +79,6 @@ export default function HostApp() {
         <div className="px-5 pb-4 pt-5">
           <div className="font-display text-[19px] font-semibold tracking-[-0.025em]">{s.settings.title}</div>
           <div className="text-xs text-dust">Host controls</div>
-          <EventTabs page="/host" className="mt-3 flex w-full [&>a]:flex-1 [&>a]:justify-center [&>a]:px-1.5 [&>a]:text-[12px]" />
         </div>
         <nav className="flex-1 overflow-y-auto px-3 pb-4">
           <NavItem active={page === 'setup'} onClick={() => setPage('setup')} Icon={Settings2} label="Event setup" />

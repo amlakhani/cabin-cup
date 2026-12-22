@@ -1,4 +1,3 @@
-import { EVENT } from './event'
 export type GameKind =
   | 'totals'
   | 'heats'
@@ -9,11 +8,6 @@ export type GameKind =
   | 'match'
   | 'chopsticks'
   | 'charades'
-  | 'tune'
-  | 'pictionary'
-  | 'b2b'
-  | 'feud'
-  | 'chaat'
 
 export interface GameDef {
   id: string
@@ -235,122 +229,7 @@ const CABIN_GAMES: GameDef[] = [
 ]
 
 
-const TRAILER_GAMES: GameDef[] = [
-  {
-    id: 'tune',
-    number: 1,
-    title: 'Name That Tune',
-    short: 'Name That Tune',
-    skills: ['Music', 'Speed'],
-    kind: 'tune',
-    objective: 'Name the song from its first few seconds before the other team does.',
-    howTo: [
-      'A few seconds of a song play. Hit your bell or slap the table the moment you know it.',
-      'First team to buzz answers. Song title is 1 point; the artist or film is a bonus point.',
-      'Wrong answer? The other team can steal.',
-    ],
-    rules: [
-      'Three rounds of Bollywood and English songs, picked by the host.',
-      'Round 3 is Generation Swap: only kids answer Bollywood, only adults answer English. Double points.',
-      'Most points wins.',
-    ],
-    format: '3 rounds · first to buzz answers · bonus for artist or film',
-    tiebreak: 'One sudden-death song for the tied teams.',
-    unit: 'points',
-  },
-  {
-    id: 'pictionary',
-    number: 2,
-    title: 'Pictionary Relay',
-    short: 'Pictionary Relay',
-    skills: ['Drawing', 'Teamwork'],
-    kind: 'pictionary',
-    objective: 'Draw as many words as your team can guess in 5 minutes.',
-    howTo: [
-      'One team at a time. A drawer comes to the host to see the secret word and draws it for their team.',
-      'Team guesses it? The next teammate runs up for a new word. Keep the relay going until time’s up.',
-      'When time runs out, the other team gets one guess at the last drawing to steal a point.',
-    ],
-    rules: [
-      'No letters, numbers or talking while drawing.',
-      'Up to 3 skips per turn.',
-      'Keep rotating drawers so everyone gets a go.',
-    ],
-    format: 'One 5-minute turn per team · most words wins',
-    tiebreak: 'One extra word each. Fastest guess wins.',
-    timer: 300,
-    unit: 'words',
-  },
-  {
-    id: 'chaat',
-    number: 3,
-    title: 'Desi Chaat',
-    short: 'Desi Chaat',
-    skills: ['Quick thinking', 'Vocabulary'],
-    kind: 'chaat',
-    objective: 'Get your team to say the word on the card without saying it or any of the four chaat words.',
-    howTo: [
-      'One player from a team gets the phone and one minute to get through as many cards as they can. Then a player from the other team goes.',
-      'Describe the top word without saying it or the four words under it. Tap Got it for every right guess.',
-      'Someone from the other team watches the phone. Say a chaat word and they buzz: minus one.',
-    ],
-    rules: [
-      'No “sounds like”, rhymes, spelling or acting it out.',
-      'Up to 3 skips per turn. Skipped cards score nothing.',
-      'Everyone gets one turn as clue-giver. Scores are tallied once the whole team has gone.',
-    ],
-    format: 'One minute each · everyone takes a turn · +1 got it · −1 buzz',
-    tiebreak: 'One more 30-second turn each. Most cards wins.',
-    unit: 'points',
-  },
-  {
-    id: 'b2b',
-    number: 4,
-    title: 'Back-to-Back Drawing',
-    short: 'Back-to-Back',
-    skills: ['Communication', 'Listening'],
-    kind: 'b2b',
-    objective: 'Describe a picture so your partner can draw it without seeing it.',
-    howTo: [
-      'One team at a time. A pair sits back to back: the describer faces the TV, the drawer faces away.',
-      'Describe the picture with shapes and directions. Don’t say what it is.',
-      'At the buzzer, pens down. The picture is revealed and the drawing gets scored 1 to 5. Then the other team goes.',
-    ],
-    rules: [
-      'No naming the object.',
-      'Drawers can’t turn around. The waiting team stays quiet.',
-      'Each round, both teams get a different picture of the same difficulty.',
-    ],
-    format: '4 rounds · one team at a time · 90 seconds · scored 1–5',
-    tiebreak: 'One extra picture. The host picks the closest drawing.',
-    timer: 90,
-    unit: 'points',
-  },
-  {
-    id: 'feud',
-    number: 5,
-    title: 'Family Feud',
-    short: 'Family Feud',
-    skills: ['Knowing the family', 'Teamwork'],
-    kind: 'feud',
-    objective: 'Guess the most popular answers from the family survey.',
-    howTo: [
-      'Face-off: one player from each team. First to buzz answers. The higher answer wins the board.',
-      'The winning team chooses to play or pass. The playing team takes turns guessing until all answers are up or they get 3 strikes.',
-      'After 3 strikes, the other team huddles and gets one guess to steal every point on the board.',
-    ],
-    rules: [
-      'Answers are ranked by how many family members said them.',
-      'Each player answers in turn. No help from teammates during play.',
-      'The last questions are worth double, and the final one is triple.',
-    ],
-    format: 'Face-off · play or pass · 3 strikes · steal',
-    tiebreak: 'Sudden-death face-off: one question, and the higher answer wins.',
-    unit: 'points',
-  },
-]
-
-export const GAMES: GameDef[] = EVENT === 'trailer' ? TRAILER_GAMES : CABIN_GAMES
+export const GAMES: GameDef[] = CABIN_GAMES
 
 const EASY_ITEMS = [
   'Soccer ball', 'Pizza slice', 'Baseball cap', 'Dog', 'Water bottle', 'Headphones', 'Banana', 'Potted plant',
@@ -517,18 +396,4 @@ export const DEFAULT_CHARADES_PROMPTS = [
   'Parallel parking',
   'Floss dance',
   'Smoke alarm',
-]
-
-export const PICTIONARY_WORDS = [
-  'Turkey', 'Pumpkin pie', 'Snowman', 'Rocket', 'Pizza', 'Cupcake', 'Diya', 'Kite', 'Rangoli', 'Samosa',
-  'Rickshaw', 'Elephant', 'Cricket bat', 'Mango', 'Teapot', 'Umbrella', 'Rainbow', 'Spider web', 'Igloo',
-  'Volcano', 'Toothbrush', 'Scarecrow', 'Football', 'Christmas tree', 'Ladder', 'Lighthouse', 'Sunflower',
-  'Bicycle', 'Penguin', 'Hot air balloon', 'Treasure chest', 'Pirate ship', 'Castle', 'Mermaid', 'Robot',
-  'Dinosaur', 'Haunted house', 'Corn', 'Maple leaf', 'Fire truck',
-  'Ice cream cone', 'Birthday cake', 'Train', 'Airplane', 'Butterfly', 'Octopus', 'Giraffe', 'Snail', 'Shark',
-  'Spider', 'Banana', 'Apple', 'Carrot', 'Popcorn', 'Hamburger', 'Hot dog', 'Taco', 'Chai cup', 'Pressure cooker',
-  'Cricket ball', 'Peacock', 'Lotus', 'Taj Mahal', 'Coconut tree', 'Dhol', 'Bangles', 'Laptop', 'Cell phone',
-  'Television', 'Glasses', 'Crown', 'Sword', 'Magic wand', 'Ghost', 'Moon', 'Sun', 'Cloud', 'Lightning',
-  'Mountain', 'Island', 'Tent', 'Campfire', 'Fishing rod', 'Basketball hoop', 'Guitar', 'Drum', 'Headphones',
-  'Skateboard', 'Roller coaster', 'Ferris wheel', 'Snowflake', 'Mittens', 'Scarf', 'Pilgrim hat', 'Wishbone',
 ]

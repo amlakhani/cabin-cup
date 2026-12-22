@@ -1,1 +1,7 @@
-{ "rewrites": [{ "source": "/((?!api/|assets/|boards/|favicon).*)", "destination": "/index.html" }] }
+{
+  "redirects": [
+    { "source": "/thanksgiving", "destination": "/", "permanent": false },
+    { "source": "/thanksgiving/:path*", "destination": "/", "permanent": false }
+  ],
+  "rewrites": [{ "source": "/((?!api/|assets/|boards/|favicon).*)", "destination": "/index.html" }]
+}

@@ -22,10 +22,7 @@ import { useTeam, useTeamColors, useTimerRemaining } from '@/lib/hooks'
 import { NumberTicker } from '@/components/fx/number-ticker'
 import { Bump } from '@/components/fx/bump'
 import { cn, teamCard } from '@/lib/utils'
-import { TunePlay, PictionaryPlay, B2BPlay } from './trailerPlay'
 import { BigTimer, ScoreColumns, TeamLabel, TeamPill, ease } from './parts'
-import { FeudPlay } from './feudPlay'
-import { ChaatPlay } from './chaatPlay'
 
 function PlayHeader({ index, right }: { index: number; right?: React.ReactNode }) {
   const def = GAMES[index]
@@ -748,16 +745,6 @@ export function PlayView({ index }: { index: number }) {
       return <MatchPlay index={index} />
     case 'chopsticks':
       return <ChopsticksPlay index={index} />
-    case 'tune':
-      return <TunePlay index={index} />
-    case 'pictionary':
-      return <PictionaryPlay index={index} />
-    case 'b2b':
-      return <B2BPlay index={index} />
-    case 'feud':
-      return <FeudPlay index={index} />
-    case 'chaat':
-      return <ChaatPlay index={index} />
     case 'charades':
       return <CharadesPlay index={index} />
   }

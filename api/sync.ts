@@ -4,7 +4,7 @@
 // (409) and gets the newer copy back to merge with instead.
 import pg from 'pg'
 
-const KEYS = new Set(['cabin-setup', 'trailer-setup', 'cabin-packing', 'trailer-packing'])
+const KEYS = new Set(['cabin-setup', 'cabin-packing'])
 const MAX_BYTES = 900_000
 const KEEP_HISTORY = 20
 // preview deployments get their own space so testing never touches the live copy

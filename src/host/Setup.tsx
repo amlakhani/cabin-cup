@@ -3,7 +3,6 @@ import { ArrowRight, Download, History, RotateCcw, Upload, Volume2, VolumeX } fr
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useStore, readBackups, restoreRaw, STORAGE_KEY } from '@/lib/store'
-import { EVENT } from '@/lib/event'
 import { Section, Stepper } from './common'
 
 export function SetupPage({ onNext }: { onNext: () => void }) {
@@ -56,12 +55,12 @@ export function SetupPage({ onNext }: { onNext: () => void }) {
       <SaveRestore />
       <Section
         title="New game night"
-        hint="Reset scores keeps your roster, team names, Feud questions and answers, songs and links. Start fresh wipes everything. A copy is saved first either way."
+        hint="Reset scores keeps your roster, team names and charades prompts. Start fresh wipes everything. A copy is saved first either way."
       >
         <div className="flex flex-wrap gap-2">
           <Button
             onClick={() => {
-              if (confirm('Clear every score and start the night over? Your roster, teams, questions, answers and songs stay.'))
+              if (confirm('Clear every score and start the night over? Your roster, teams and prompts stay.'))
                 useStore.getState().resetAll(true)
             }}
           >
@@ -70,7 +69,7 @@ export function SetupPage({ onNext }: { onNext: () => void }) {
           <Button
             variant="danger"
             onClick={() => {
-              if (confirm('Start completely fresh? This clears the roster, teams, questions, answers, songs and every score. (A copy is saved under “Saved copies” in case you change your mind.)'))
+              if (confirm('Start completely fresh? This clears the roster, teams, prompts and every score. (A copy is saved under “Saved copies” in case you change your mind.)'))
                 useStore.getState().resetAll(false)
             }}
           >
@@ -105,7 +104,7 @@ function SaveRestore() {
             const blob = new Blob([raw], { type: 'application/json' })
             const a = document.createElement('a')
             a.href = URL.createObjectURL(blob)
-            a.download = `${EVENT === 'trailer' ? 'thanksgiving-trailer' : 'cabin-cup'}-backup-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}.json`
+            a.download = `cabin-cup-backup-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}.json`
             a.click()
             setTimeout(() => URL.revokeObjectURL(a.href), 1000)
           }}

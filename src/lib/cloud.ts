@@ -1,10 +1,10 @@
 // Keeps the host's saved setup and the packing list the same on every device, through /api/sync.
-// Only setup syncs (titles, roster, teams, songs, Feud questions, words and prompts, game settings);
+// Only setup syncs (titles, roster, teams, charades prompts);
 // live scores stay on the laptop that's running the night.
 import { create } from 'zustand'
 import { GAMES } from '@/lib/games'
 import { EVENT } from '@/lib/event'
-import { backupNow, makeSetlist, shuffle, useStore, type AppState } from '@/lib/store'
+import { backupNow, shuffle, useStore, type AppState } from '@/lib/store'
 import { SUGGESTED, renameGroups, usePacking, type PackItem } from '@/lib/packing'
 
 type Status = 'idle' | 'loading' | 'saving' | 'saved' | 'offline' | 'updated' | 'retry'
@@ -30,11 +30,6 @@ function allowSave() {
 
 /* ---------- what syncs ---------- */
 const SETUP_FIELDS: Record<string, string[]> = {
-  tune: ['songs', 'clipSec'],
-  feud: ['questions'],
-  pictionary: ['words', 'rounds'],
-  chaat: ['turnSec', 'skips', 'rounds'],
-  b2b: ['rounds'],
   charades: ['prompts'],
 }
 
@@ -71,8 +66,7 @@ function applySetup(doc: SetupDoc) {
         if (same(d[f], v)) continue
         d[f] = v
         // lists the game deals from get re-dealt when they change
-        if (g.kind === 'tune' && f === 'songs') (d as unknown as { setlist: number[][] }).setlist = makeSetlist(v as never)
-        if ((g.kind === 'pictionary' && f === 'words') || (g.kind === 'charades' && f === 'prompts'))
+        if (g.kind === 'charades' && f === 'prompts')
           (d as unknown as { order: number[] }).order = shuffle([...(v as string[]).keys()])
       }
     })

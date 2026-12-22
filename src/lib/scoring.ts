@@ -7,11 +7,6 @@ import type {
   LineupData,
   MatchData,
   ChopsticksData,
-  TuneData,
-  PictionaryData,
-  B2BData,
-  FeudData,
-  ChaatData,
   MemoryData,
   Placement,
   RelayData,
@@ -19,7 +14,7 @@ import type {
   TeamId,
   TotalsData,
 } from './store'
-import { TEAM_IDS, useStore, chaatNeed, memoryTally } from './store'
+import { TEAM_IDS, memoryTally } from './store'
 
 export const DUELS_PER_HEAT = 8
 
@@ -114,45 +109,6 @@ export function computeSheet(index: number, gs: GameState): ScoreSheet {
           else scores[t] = (scores[t] ?? 0) + v
         }
       })
-      return { scores, complete }
-    }
-    case 'tune':
-    case 'pictionary': {
-      const d = gs.data as TuneData | PictionaryData
-      const scores = { ...d.scores } as Record<TeamId, number | null>
-      // Only call it finished in the last round, so ties don't flag mid-game.
-      const done =
-        kind === 'tune'
-          ? (d as TuneData).round >= 2 && (d as TuneData).pos >= (d as TuneData).setlist[2].length - 1
-          : TEAM_IDS.every((t) => ((d as PictionaryData).turns?.[t] ?? 0) >= ((d as PictionaryData).rounds ?? 1))
-      return { scores, complete: done }
-    }
-    case 'b2b': {
-      const d = gs.data as B2BData
-      const scores = { A: 0, B: 0, C: 0 } as Record<TeamId, number | null>
-      let complete = true
-      TEAM_IDS.forEach((t) => {
-        for (let r = 0; r < d.rounds; r++) {
-          const v = d.scores[t][r]
-          if (v == null) complete = false
-          else scores[t] = (scores[t] ?? 0) + v
-        }
-      })
-      return { scores, complete }
-    }
-    case 'chaat': {
-      const d = gs.data as ChaatData
-      const teams = useStore.getState().teams
-      const complete = TEAM_IDS.every((t) => d.turns[t] >= chaatNeed(d, teams, t))
-      return { scores: { ...d.scores }, complete }
-    }
-    case 'feud': {
-      const d = gs.data as FeudData
-      const scores = { A: 0, B: 0, C: 0 } as Record<TeamId, number | null>
-      Object.values(d.awards).forEach((a) => {
-        if (a.team) scores[a.team] = (scores[a.team] ?? 0) + a.points
-      })
-      const complete = d.questions.length > 0 && d.questions.every((q) => d.awards[q.id])
       return { scores, complete }
     }
     case 'charades': {

@@ -11,7 +11,6 @@ import { Dealt } from '@/components/fx/bump'
 import { ordinal, teamCard } from '@/lib/utils'
 import { ease } from './parts'
 import { GameScene } from './scenes'
-import { EVENT } from '@/lib/event'
 
 const stagger = (i: number, base = 0) => ({
   initial: { opacity: 0, y: 14, filter: 'blur(6px)' },
@@ -63,7 +62,7 @@ export function WelcomeView() {
         </div>
       )}
       <motion.div {...stagger(0, 0.5)} className="relative mt-14 text-[1.4rem] text-dust">
-        {GAMES.length} games, {TEAM_IDS.length} teams, {EVENT === 'trailer' ? 'bragging rights' : 'one cup'}
+        {GAMES.length} games, {TEAM_IDS.length} teams, one cup
       </motion.div>
     </div>
   )
@@ -153,10 +152,7 @@ export function RulesView({ index }: { index: number }) {
           transition={{ duration: 0.4, ease, delay: 0.25 }}
           className="relative my-6 min-h-[10rem] max-w-[44rem] flex-1"
         >
-          {def.kind === 'chaat' ? (
-            <SampleChaatCard />
-          ) : (
-            <>
+          <>
               {/* the signature: the scene laid on a torn strip of kraft paper */}
               <motion.div
                 initial={{ opacity: 0, x: -60, rotate: -3 }}
@@ -168,8 +164,7 @@ export function RulesView({ index }: { index: number }) {
                 <div className="sheet absolute inset-0 rounded-[1.4rem]" />
                 <GameScene id={def.id} className="absolute inset-2 size-[calc(100%-1rem)]" />
               </Dealt>
-            </>
-          )}
+          </>
         </motion.div>
         <div className="grid gap-4">
           <motion.div
@@ -409,49 +404,6 @@ export function ChampionView() {
           </span>
         ))}
       </motion.div>
-    </div>
-  )
-}
-
-/** Desi Chaat rules screen: an example card with what each part means. */
-function SampleChaatCard() {
-  const words = ['Triangle', 'Potato', 'Fried', 'Chutney']
-  return (
-    <div className="absolute inset-0 flex items-center gap-8">
-      <div className="relative flex h-full max-h-[17rem] shrink-0 flex-col overflow-hidden rounded-[1.4rem] sheet text-cream shadow-lift [aspect-ratio:0.78]">
-        <div className="pear px-4 py-3 text-center">
-          <div className="text-[0.95rem] font-semibold text-cream/70">Say this</div>
-          <div className="font-display text-[2.3rem] font-semibold leading-none tracking-[-0.02em]">Samosa</div>
-        </div>
-        <div className="flex flex-1 flex-col justify-center gap-1.5 px-4 py-3">
-          <div className="text-center text-[0.95rem] font-semibold text-dust">Don’t say</div>
-          {words.map((w) => (
-            <div key={w} className="rounded-[0.6rem] stock py-1 text-center font-display text-[1.3rem] font-semibold leading-tight">
-              {w}
-            </div>
-          ))}
-        </div>
-      </div>
-      <div className="grid gap-5 text-[1.45rem] leading-snug">
-        <div className="text-[1.3rem] font-semibold text-dust">Example card</div>
-        <div className="flex items-start gap-3">
-          <span className="mt-1.5 h-4 w-4 shrink-0 rounded-[0.3rem] bg-pear" />
-          <span>
-            <span className="font-semibold text-cream">Get your team to say “Samosa.”</span>{' '}
-            <span className="text-sand">Got it +1, then the next card.</span>
-          </span>
-        </div>
-        <div className="flex items-start gap-3">
-          <span className="mt-1.5 h-4 w-4 shrink-0 rounded-[0.3rem] bg-cream" />
-          <span>
-            <span className="font-semibold text-cream">Without saying these four.</span>{' '}
-            <span className="text-sand">Slip up and the other team buzzes: −1.</span>
-          </span>
-        </div>
-        <div className="text-sand">
-          Try: <span className="italic text-cream">“Crunchy snack with three corners, perfect with chai…”</span>
-        </div>
-      </div>
     </div>
   )
 }

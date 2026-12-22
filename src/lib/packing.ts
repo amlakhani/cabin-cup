@@ -2,7 +2,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { STORAGE_KEY } from '@/lib/store'
-import { EVENT } from '@/lib/event'
 
 export interface PackItem {
   id: string
@@ -25,18 +24,10 @@ const CABIN: [string, string[]][] = [
   ['Cup Balance Finale', ['Ping-pong balls', 'Stack of plastic cups']],
 ]
 
-const TRAILER: [string, string[]][] = [
-  [GENERAL, ['Laptop and charger', 'HDMI cable for the TV', 'Speaker for the songs', 'Extension cord', 'Pens and paper']],
-  ['Name That Tune', ['2 bells or buzzers']],
-  ['Pictionary Relay', ['Whiteboard or big paper pad', 'Markers that work']],
-  ['Desi Chaat', ['Phone or iPad, charged', 'Phone charger']],
-  ['Back-to-Back Drawing', ['2 clipboards', 'Paper and pens for drawers', '2 chairs']],
-]
-
-export const SUGGESTED = (EVENT === 'trailer' ? TRAILER : CABIN).flatMap(([group, texts]) =>
+export const SUGGESTED = CABIN.flatMap(([group, texts]) =>
   texts.map((text) => ({ group, text })),
 )
-export const GROUPS = [...new Set([...(EVENT === 'trailer' ? TRAILER : CABIN).map(([g]) => g), OTHER])]
+export const GROUPS = [...new Set([...CABIN.map(([g]) => g), OTHER])]
 
 /** Section names that changed: lists saved under the old name move to the new one. */
 const RENAMED: Record<string, string> = { 'Chopstick Kiss Transfer': 'Chopstick Hershey Kisses Transfer' }
