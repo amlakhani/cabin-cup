@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Check, RotateCcw, Shuffle, SkipForward, Undo2, Eye, PencilLine, Play, Square } from 'lucide-react'
+import { Check, RotateCcw, Shuffle, SkipForward, Undo2, Eye, PencilLine, Play } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/input'
 import { Dialog, DialogContent, DialogTrigger, DialogClose } from '@/components/ui/dialog'
@@ -8,7 +8,6 @@ import {
   useStore,
   TEAM_IDS,
   shuffle,
-  type CharadesData,
   type HeatsData,
   type LineupData,
   type ChopsticksData,
@@ -18,7 +17,7 @@ import {
   type RelayData,
   type TTTData,
   type TotalsData, type StudySecs, teamName, memoryTally, BOARD_STUDY } from '@/lib/store'
-import { updateGame, setView, finalPlacement } from '@/lib/actions'
+import { updateGame, setView } from '@/lib/actions'
 import { DUELS_PER_HEAT, heatDuels, heatWaves, seriesWins } from '@/lib/scoring'
 import { useTimerRemaining } from '@/lib/hooks'
 import { cn, fmtTime } from '@/lib/utils'
@@ -951,154 +950,6 @@ export function ChopsticksController({ index }: { index: number }) {
   )
 }
 
-/* ============ 9: reverse charades ============ */
-export function CharadesController({ index }: { index: number }) {
-  const d = useStore((s) => s.games[index].data as CharadesData)
-  const teams = useStore((s) => s.teams)
-  const timer = useTimerRemaining()
-  const { startTimer, clearTimer } = useStore.getState()
-  const [draft, setDraft] = useState(d.prompts.join('\n'))
-  const prompt = d.prompts[d.order[d.cursor % d.order.length]] ?? '—'
-  const nextTurn = d.turns.findIndex((t) => !t.done)
-  const live = d.active != null ? d.turns[d.active] : null
-  const f = finalPlacement(index)
-  const tied = f.sheet.complete ? f.ranking.ties[0] ?? null : null
-
-  const answer = (result: 'correct' | 'pass') => {
-    updateGame<CharadesData>(index, (x) => {
-      const t = x.turns[x.active!]
-      t.log.push({ text: prompt, result })
-      if (result === 'correct') t.correct++
-      else t.passed++
-      x.cursor++
-    })
-    pulse({ kind: result === 'correct' ? 'correct' : 'pass', team: live!.team })
-  }
-
-  return (
-    <>
-      <Section
-        title="Turns"
-        hint="Two 60-second turns per team, a different guesser each time."
-        action={
-          <Dialog>
-            <DialogTrigger asChild>
-              <Button size="sm" variant="ghost">
-                <PencilLine /> Edit prompts ({d.prompts.length})
-              </Button>
-            </DialogTrigger>
-            <DialogContent title="Charades prompts" description="One per line. They are shuffled each time you save.">
-              <Textarea rows={14} value={draft} onChange={(e) => setDraft(e.target.value)} />
-              <DialogClose asChild>
-                <Button
-                  className="mt-4 w-full"
-                  variant="primary"
-                  onClick={() =>
-                    updateGame<CharadesData>(index, (x) => {
-                      x.prompts = draft.split('\n').map((l) => l.trim()).filter(Boolean)
-                      x.order = shuffle([...x.prompts.keys()])
-                      x.cursor = 0
-                    })
-                  }
-                >
-                  Save &amp; shuffle
-                </Button>
-              </DialogClose>
-            </DialogContent>
-          </Dialog>
-        }
-      >
-        <div className="grid gap-2 sm:grid-cols-3">
-          {d.turns.map((t, i) => (
-            <div
-              key={i}
-              className={cn(
-                'rounded-[10px] border px-3 py-2.5 text-sm',
-                d.active === i ? 'border-cream/60 bg-raised' : 'border-line bg-ink',
-                t.done && 'opacity-70',
-              )}
-            >
-              <div className="flex items-center justify-between">
-                <TeamName t={t.team} className="font-medium" />
-                <span className="text-xs text-dust">{i >= 6 ? 'Extra' : `Turn ${Math.floor(i / 3) + 1}`}</span>
-              </div>
-              <div className="mt-1 text-xs tabular-nums text-sand">
-                {t.correct} correct · {t.passed} passed
-              </div>
-            </div>
-          ))}
-        </div>
-        {tied && d.active == null && !d.extra && (
-          <Button
-            className="mt-3"
-            size="sm"
-            onClick={() =>
-              updateGame<CharadesData>(index, (x) => {
-                x.extra = true
-                tied.forEach((t) => x.turns.push({ team: t, correct: 0, passed: 0, done: false, log: [] }))
-              })
-            }
-          >
-            Add one extra turn for {tied.map((t) => teamName(teams, t)).join(' & ')}
-          </Button>
-        )}
-      </Section>
-
-      <Section
-        title={live ? `${teamName(teams, live.team)} are acting` : nextTurn >= 0 ? `Up next: ${teamName(teams, d.turns[nextTurn].team)}` : 'All turns played'}
-        hint={live ? 'Tap as the guesser calls it.' : 'Guesser stands with their back to the TV.'}
-      >
-        {live ? (
-          <>
-            <div className="mb-4 rounded-[12px] bg-ink shadow-[inset_0_1px_3px_oklch(20%_0.014_255/0.09)] px-4 py-4">
-              <div className="text-xs text-dust">On screen</div>
-              <div className="mt-1 font-display text-2xl font-semibold tracking-[-0.02em]">{prompt}</div>
-              <div className="mt-2 text-xs tabular-nums text-sand">
-                {timer ? fmtTime(timer.remainingMs) : ''} · {live.correct} correct
-              </div>
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <Button size="xl" variant="success" onClick={() => answer('correct')}>
-                <Check className="!size-5" /> Correct
-              </Button>
-              <Button size="xl" onClick={() => answer('pass')}>
-                <SkipForward className="!size-5" /> Pass
-              </Button>
-            </div>
-            <Button
-              className="mt-3 w-full"
-              variant={timer?.done ? 'primary' : 'ghost'}
-              onClick={() => {
-                updateGame<CharadesData>(index, (x) => {
-                  x.turns[x.active!].done = true
-                  x.active = null
-                })
-                clearTimer()
-              }}
-            >
-              <Square /> End turn
-            </Button>
-          </>
-        ) : (
-          nextTurn >= 0 && (
-            <Button
-              variant="primary"
-              size="xl"
-              onClick={() => {
-                updateGame<CharadesData>(index, (x) => void (x.active = nextTurn))
-                startTimer('Charades', 60)
-                setView('play')
-              }}
-            >
-              <Play /> Start {teamName(teams, d.turns[nextTurn].team)} · 60s
-            </Button>
-          )
-        )}
-      </Section>
-    </>
-  )
-}
-
 export function ControllerFor({ index }: { index: number }) {
   switch (GAMES[index].kind) {
     case 'totals':
@@ -1117,8 +968,6 @@ export function ControllerFor({ index }: { index: number }) {
       return <MatchController index={index} />
     case 'chopsticks':
       return <ChopsticksController index={index} />
-    case 'charades':
-      return <CharadesController index={index} />
   }
 }
 

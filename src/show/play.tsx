@@ -1,10 +1,9 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { MicOff, Hand } from 'lucide-react'
+import { MicOff } from 'lucide-react'
 import { BOARDS, GAMES } from '@/lib/games'
 import {
   useStore,
   TEAM_IDS,
-  type CharadesData,
   type HeatsData,
   type LineupData,
   type MatchData,
@@ -654,79 +653,6 @@ function ChopCard({
   )
 }
 
-/* ---------- charades ---------- */
-function CharadesPlay({ index }: { index: number }) {
-  const d = useStore((s) => s.games[index].data as CharadesData)
-  const live = d.active != null ? d.turns[d.active] : null
-  const prompt = d.prompts[d.order[d.cursor % d.order.length]]
-  const next = d.turns.find((t) => !t.done)
-  const totals = { A: 0, B: 0, C: 0 } as Record<TeamId, number>
-  d.turns.forEach((t) => (totals[t.team] += t.correct))
-  if (live) {
-    return (
-      <div className="grid h-full grid-rows-[auto_1fr_auto] gap-6">
-        <div className="flex items-center justify-between">
-          <TeamPill t={live.team} className="text-[2rem]" />
-          <BigTimer size="md" className="items-end" />
-        </div>
-        <div className="flex items-center justify-center text-center">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={d.cursor}
-              initial={{ opacity: 0, y: 24, filter: 'blur(8px)' }}
-              animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-              exit={{ opacity: 0, y: -16, filter: 'blur(6px)' }}
-              transition={{ duration: 0.28, ease }}
-              className="max-w-[80rem] font-display text-[8.5rem] font-semibold leading-[1] tracking-[-0.04em]"
-            >
-              {prompt}
-            </motion.div>
-          </AnimatePresence>
-        </div>
-        <div className="flex items-center justify-center gap-10 text-[1.8rem] text-sand">
-          <span>
-            <NumberTicker value={live.correct} className="font-display text-[3rem] font-semibold text-ok" /> correct
-          </span>
-          <span>
-            <span className="font-display text-[3rem] font-semibold text-cream">{live.passed}</span> passed
-          </span>
-        </div>
-      </div>
-    )
-  }
-  return (
-    <div className="flex h-full flex-col gap-10">
-      <PlayHeader index={index} />
-      <div className="flex flex-1 flex-col items-center justify-center gap-8 text-center">
-        {next ? (
-          <>
-            <div className="text-[1.8rem] text-dust">Up next</div>
-            <TeamPill t={next.team} className="text-[3.4rem]" />
-            <div className="flex items-center gap-4 text-[2.4rem] text-sand">
-              <Hand className="size-9" /> Guesser, turn your back to the TV.
-            </div>
-          </>
-        ) : (
-          <div className="font-display text-[5rem] font-semibold">That&rsquo;s a wrap.</div>
-        )}
-      </div>
-      <div className="grid grid-cols-3 gap-6">
-        {TEAM_IDS.map((t) => (
-          <div key={t} className="rounded-[1rem] sheet-sm px-6 py-4">
-            <TeamLabel t={t} className="text-[1.6rem]" />
-            <div className="mt-1 font-display text-[3.4rem] font-semibold">
-              <NumberTicker value={totals[t]} />
-              <span className="ml-3 text-[1.3rem] font-normal text-sand">
-                {d.turns.filter((x) => x.team === t && x.done).length} of {d.turns.filter((x) => x.team === t).length} turns
-              </span>
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  )
-}
-
 export function PlayView({ index }: { index: number }) {
   switch (GAMES[index].kind) {
     case 'totals':
@@ -745,7 +671,5 @@ export function PlayView({ index }: { index: number }) {
       return <MatchPlay index={index} />
     case 'chopsticks':
       return <ChopsticksPlay index={index} />
-    case 'charades':
-      return <CharadesPlay index={index} />
   }
 }

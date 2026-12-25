@@ -1,7 +1,6 @@
 import { GAMES } from './games'
 import type {
   AppState,
-  CharadesData,
   GameState,
   HeatsData,
   LineupData,
@@ -110,12 +109,6 @@ export function computeSheet(index: number, gs: GameState): ScoreSheet {
         }
       })
       return { scores, complete }
-    }
-    case 'charades': {
-      const d = gs.data as CharadesData
-      const scores = { A: 0, B: 0, C: 0 } as Record<TeamId, number | null>
-      d.turns.forEach((t) => (scores[t.team] = (scores[t.team] ?? 0) + t.correct))
-      return { scores, complete: d.active == null && d.turns.every((t) => t.done) }
     }
   }
 }

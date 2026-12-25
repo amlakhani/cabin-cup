@@ -55,7 +55,7 @@ export function SetupPage({ onNext }: { onNext: () => void }) {
       <SaveRestore />
       <Section
         title="New game night"
-        hint="Reset scores keeps your roster, team names and charades prompts. Start fresh wipes everything. A copy is saved first either way."
+        hint="Reset scores keeps your roster and team names. Start fresh wipes everything. A copy is saved first either way."
       >
         <div className="flex flex-wrap gap-2">
           <Button

@@ -3,7 +3,6 @@ import { persist, createJSONStorage } from 'zustand/middleware'
 import { immer } from 'zustand/middleware/immer'
 import {
   GAMES,
-  DEFAULT_CHARADES_PROMPTS,
   DEFAULT_LINEUP_CATEGORIES,
 } from './games'
 
@@ -144,22 +143,6 @@ export interface ChopsticksData {
   round: number
   counts: Record<TeamId, (number | null)[]>
 }
-export interface CharadesTurn {
-  team: TeamId
-  correct: number
-  passed: number
-  done: boolean
-  log: { text: string; result: 'correct' | 'pass' }[]
-}
-export interface CharadesData {
-  prompts: string[]
-  order: number[]
-  cursor: number
-  turns: CharadesTurn[]
-  active: number | null // index in turns while live
-  extra: boolean
-}
-
 export type GameData =
   | TotalsData
   | HeatsData
@@ -169,7 +152,6 @@ export type GameData =
   | RelayData
   | MatchData
   | ChopsticksData
-  | CharadesData
 
 export interface GameState {
   data: GameData
@@ -267,35 +249,14 @@ function initialData(kind: string): GameData {
       return { pairs: 12, order: ['A', 'B', 'C'], turn: 0, scores: { A: 0, B: 0, C: 0 }, log: [], lastResult: null }
     case 'chopsticks':
       return { lineups: { A: [], B: [], C: [] }, rounds: 8, round: 0, counts: { A: [], B: [], C: [] } }
-    case 'charades':
-      return {
-        prompts: [...DEFAULT_CHARADES_PROMPTS],
-        order: shuffle([...DEFAULT_CHARADES_PROMPTS.keys()]),
-        cursor: 0,
-        turns: ['A', 'B', 'C', 'A', 'B', 'C'].map((t) => ({
-          team: t as TeamId,
-          correct: 0,
-          passed: 0,
-          done: false,
-          log: [],
-        })),
-        active: null,
-        extra: false,
-      }
     default:
       return { scores: {} }
   }
 }
 
-/** Fresh scores for a game, keeping what the host set up (the charades prompts). */
-export function freshKeepingSetup(kind: string, old: GameData | undefined): GameData {
-  const fresh = initialData(kind)
-  if (!old) return fresh
-  if (kind === 'charades') {
-    const o = old as CharadesData
-    return o.prompts ? { ...(fresh as CharadesData), prompts: o.prompts, order: shuffle([...o.prompts.keys()]) } : fresh
-  }
-  return fresh
+/** Fresh scores for a game. (No game keeps host-entered setup inside its scores any more.) */
+export function freshKeepingSetup(kind: string, _old?: GameData): GameData {
+  return initialData(kind)
 }
 
 const backupKey = () => `${STORAGE_KEY}-backups`
@@ -473,18 +434,16 @@ export const useStore = create<Store>()(
     })),
     {
       name: STORAGE_KEY,
-      version: 3,
-      // Swap an older built-in charades list for the current one, unless the host edited it.
+      version: 4,
       migrate: (persisted, from) => {
         const st = persisted as AppState
-        if (from < 3 && st?.games) {
-          const i = GAMES.findIndex((g) => g.kind === 'charades')
-          const d = st.games[i]?.data as CharadesData | undefined
-          if (d && ((d.prompts.length === 40 || d.prompts.length === 139) && d.prompts[0] === 'Brushing your teeth' || d.prompts.length === 137 && d.prompts[0] === 'Brushing teeth')) {
-            d.prompts = [...DEFAULT_CHARADES_PROMPTS]
-            d.order = shuffle([...d.prompts.keys()])
-            d.cursor = 0
-          }
+        // v4: Reverse Charades (game 9 of 10) was removed. Saved games are stored by position,
+        // so drop its slot and Cup Balance keeps its own scores. Old backups go through this too.
+        if (from < 4 && st?.games?.length === 10) {
+          st.games.splice(8, 1)
+          if (st.current === 8) st.timer = null
+          if (st.current > 8) st.current -= 1
+          st.current = Math.min(st.current ?? 0, st.games.length - 1)
         }
         return st
       },

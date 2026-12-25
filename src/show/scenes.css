@@ -86,14 +86,6 @@
 .sc-wob { animation: sc-wob 1.8s ease-in-out infinite; transform-origin: 0% 100%; }
 .sc-drop { animation: sc-drop 3.6s ease-in infinite; }
 
-/* charades */
-@keyframes sc-actA { 0%, 100% { transform: rotate(-20deg); } 50% { transform: rotate(25deg); } }
-@keyframes sc-actB { 0%, 100% { transform: rotate(20deg); } 50% { transform: rotate(-30deg); } }
-@keyframes sc-q { 0%, 100% { transform: translateY(0) rotate(-6deg); } 50% { transform: translateY(-4px) rotate(6deg); } }
-.sc-actA { animation: sc-actA 0.9s ease-in-out infinite; transform-origin: 0% 100%; }
-.sc-actB { animation: sc-actB 0.8s ease-in-out infinite; transform-origin: 100% 100%; }
-.sc-q { animation: sc-q 1.6s ease-in-out infinite; transform-origin: center; }
-
 /* balance */
 @keyframes sc-arms { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
 @keyframes sc-s1 { 0%, 10% { opacity: 0; transform: translateY(-20px); } 20%, 100% { opacity: 1; transform: none; } }

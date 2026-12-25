@@ -429,59 +429,6 @@ function Chopsticks({ c }: { c: Record<'A' | 'B' | 'C', string> }) {
   )
 }
 
-function Charades({ c }: { c: Record<'A' | 'B' | 'C', string> }) {
-  return (
-    <>
-      <rect x="0" y="118" width="240" height="4" rx="2" fill="#26211a" />
-      {/* guesser, back turned */}
-      <g transform="translate(40 118)">
-        <path d="M-26 0 Q-26 -42 0 -44 Q26 -42 26 0Z" fill={c.A} />
-        <circle cx="0" cy="-60" r="19" fill={HAIR[0]} />
-        <circle cx="-18" cy="-60" r="4" fill={SKIN[0]} />
-      </g>
-      <g className="sc-q">
-        <text x="66" y="40" fontSize="26" fontWeight="800" fill="#F5C143">
-          ?
-        </text>
-      </g>
-      {/* actors */}
-      <Person x={128} y={118} shirt={c.A} skin={1} hair={1} long s={0.9}>
-        <g className="sc-actA">
-          <rect x="18" y="-44" width="8" height="28" rx="4" fill={SKIN[1]} transform="rotate(-30 22 -16)" />
-        </g>
-      </Person>
-      <Person
-        x={192}
-        y={118}
-        shirt={c.A}
-        skin={3}
-        hair={3}
-        s={0.95}
-        face={
-          <>
-            <circle cx="-7" cy="-62" r="2.5" fill={INK} />
-            <circle cx="7" cy="-62" r="2.5" fill={INK} />
-            <ellipse cx="0" cy="-51" rx="5" ry="4" fill={INK} />
-          </>
-        }
-      >
-        <g className="sc-actB">
-          <rect x="-28" y="-46" width="8" height="28" rx="4" fill={SKIN[3]} transform="rotate(30 -24 -18)" />
-        </g>
-        <g className="sc-actA">
-          <rect x="20" y="-46" width="8" height="28" rx="4" fill={SKIN[3]} transform="rotate(-30 24 -18)" />
-        </g>
-      </Person>
-      <g opacity="0.7">
-        <rect x="150" y="4" width="68" height="20" rx="10" fill="#3a332b" />
-        <text x="184" y="18" textAnchor="middle" fontSize="10" fontWeight="600" fill="#c9bca8">
-          no sounds!
-        </text>
-      </g>
-    </>
-  )
-}
-
 function Balance({ c }: { c: Record<'A' | 'B' | 'C', string> }) {
   return (
     <>
@@ -526,7 +473,6 @@ const SCENES: Record<string, (p: { c: Record<'A' | 'B' | 'C', string> }) => Reac
   balloon: Balloon,
   match: () => <Match />,
   chopstick: Chopsticks,
-  charades: Charades,
   balance: Balance,
 }
 

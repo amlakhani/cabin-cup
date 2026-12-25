@@ -16,9 +16,13 @@ gsap.registerPlugin(ScrollTrigger, useGSAP)
 const ease = [0.23, 1, 0.32, 1] as const
 
 
+/** The number of games, as a word. */
+const COUNT = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'][GAMES.length] ?? String(GAMES.length)
+const cap = (w: string) => w[0].toUpperCase() + w.slice(1)
+
 export default function Landing() {
   const settings = useStore((s) => s.settings)
-  const headline = 'Ten games. Three teams. One cup.'
+  const headline = `${cap(COUNT)} games. Three teams. One cup.`
   const lines = headline.split('. ').map((l, i, a) => (i < a.length - 1 ? `${l}.` : l))
   return (
     <div className="text-cream">
@@ -159,14 +163,14 @@ function TeamMat({ points }: { points: [number, number, number] }) {
         </div>
       </motion.div>
       <p className="mt-6 max-w-[56ch] text-[15px] leading-relaxed text-sand">
-        Ties get settled on the spot with each game&rsquo;s tiebreaker. Most points after {GAMES.length === 10 ? 'ten' : GAMES.length} games takes the{' '}
+        Ties get settled on the spot with each game&rsquo;s tiebreaker. Most points after {COUNT} games takes the{' '}
         cup. If points are level at the end, the team with more game wins takes it.
       </p>
     </div>
   )
 }
 
-/* The one scroll-linked scene: a pinned horizontal rail through all ten games. */
+/* The one scroll-linked scene: a pinned horizontal rail through all the games. */
 function GameRail() {
   const root = useRef<HTMLElement>(null)
   const track = useRef<HTMLDivElement>(null)
@@ -203,7 +207,7 @@ function GameRail() {
     <section id="games" ref={root} className="torn-top relative -mb-px overflow-hidden bg-[oklch(20%_0.014_255)] pt-6 text-[oklch(97%_0.012_95)]">
       <div className="flex min-h-dvh flex-col justify-center py-20">
         <div className="mx-auto mb-10 flex w-full max-w-[1100px] items-end justify-between gap-6 px-6">
-          <h2 className="font-display text-[clamp(2.2rem,5vw,3.6rem)] font-semibold tracking-[-0.03em]">The ten games</h2>
+          <h2 className="font-display text-[clamp(2.2rem,5vw,3.6rem)] font-semibold tracking-[-0.03em]">The {COUNT} games</h2>
           <div className="hidden h-2 w-48 overflow-hidden rounded-full bg-[oklch(30%_0.014_255)] min-[900px]:block">
             <div ref={bar} className="h-full origin-left scale-x-0 rounded-full bg-pear" />
           </div>
